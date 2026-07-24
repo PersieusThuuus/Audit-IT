@@ -47,6 +47,41 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             "radial-gradient(at 15% 20%, rgba(16,185,129,0.05) 0px, transparent 45%), radial-gradient(at 85% 80%, rgba(245,158,11,0.05) 0px, transparent 45%)",
         }}
       />
+      {/* Radar sweep — subtle rotating conic gradient suggesting "audit surveillance" */}
+      <motion.div
+        className="pointer-events-none absolute -right-40 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full opacity-[0.07]"
+        style={{
+          background:
+            "conic-gradient(from 0deg, transparent 0deg, rgba(16,185,129,0.6) 30deg, transparent 60deg, transparent 360deg)",
+          maskImage: "radial-gradient(circle, black 0%, transparent 70%)",
+          WebkitMaskImage: "radial-gradient(circle, black 0%, transparent 70%)",
+        }}
+        animate={{ rotate: 360 }}
+        transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+        aria-hidden="true"
+      />
+      {/* Radar rings — concentric circles fading in/out */}
+      <div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 opacity-[0.08]" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full border border-emerald-400"
+            style={{
+              width: `${(i + 1) * 120}px`,
+              height: `${(i + 1) * 120}px`,
+              left: `${-((i + 1) * 120) / 2}px`,
+              top: `${-((i + 1) * 120) / 2}px`,
+            }}
+            animate={{ opacity: [0.1, 0.4, 0.1], scale: [0.95, 1, 0.95] }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              delay: i * 0.6,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <motion.div
@@ -151,19 +186,25 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             { icon: FileSearch, label: "Périmètre", value: "ERP financier" },
             { icon: Calendar, label: "Période testée", value: "15 oct. 2023" },
             { icon: ScrollText, label: "Mission", value: "ITGC / SoD" },
-          ].map((item) => (
-            <div
+          ].map((item, idx) => (
+            <motion.div
               key={item.label}
-              className="group rounded-lg border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 + idx * 0.08 }}
+              whileHover={{ y: -2 }}
+              className="group relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:border-emerald-400/30 hover:bg-emerald-500/[0.04]"
             >
+              {/* Hover accent bar that slides in from left */}
+              <span className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-emerald-400 transition-transform duration-300 group-hover:scale-y-100" />
               <div className="flex items-center gap-2 text-slate-400">
-                <item.icon className="h-3.5 w-3.5 text-emerald-400/70" />
+                <item.icon className="h-3.5 w-3.5 text-emerald-400/70 transition-colors group-hover:text-emerald-300" />
                 <span className="text-[10px] font-medium uppercase tracking-wider">
                   {item.label}
                 </span>
               </div>
               <p className="mt-1 text-sm font-bold text-white">{item.value}</p>
-            </div>
+            </motion.div>
           ))}
         </motion.div>
       </div>

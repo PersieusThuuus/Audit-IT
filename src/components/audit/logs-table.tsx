@@ -177,8 +177,9 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0, height: 0 }}
                     onClick={() => onToggleFlag(log.id)}
+                    title={`Log #${log.id.toString().padStart(2, "0")} · ${log.time} · ${log.user} — ${log.action}${log.afterHours ? " (hors heures)" : ""}${log.ipSuspicious ? " (IP suspecte)" : ""}`}
                     className={cn(
-                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-all duration-200 hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
+                      "group relative grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-all duration-200 hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
                       sev.row,
                       flagged && "ring-2 ring-inset ring-emerald-400/60 bg-emerald-50/30",
                       shouldPulse && "animate-pulse-subtle",
@@ -187,6 +188,14 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                         "bg-rose-50/70 ring-1 ring-inset ring-rose-200"
                     )}
                   >
+                    {/* Hover accent bar — slides in from left edge */}
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 transition-transform duration-300 group-hover:scale-y-100",
+                        flagged ? "bg-emerald-500" : isCritical ? "bg-rose-400" : "bg-slate-400",
+                      )}
+                      aria-hidden="true"
+                    />
                     {/* Numéro + pastille gravité */}
                     <div className="flex items-center gap-2 lg:justify-center">
                       <span
@@ -230,7 +239,34 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                     </div>
 
                     {/* Action */}
-                    <div className="text-sm text-slate-700">{log.action}</div>
+                    <div className="text-sm text-slate-700">
+                      {log.action}
+                      {/* Hover-revealed risk indicators (only before reveal) */}
+                      {!revealed && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 lg:hidden">
+                          {log.afterHours && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-medium text-purple-700 ring-1 ring-purple-200">
+                              <Moon className="h-2.5 w-2.5" /> Hors heures
+                            </span>
+                          )}
+                          {log.ipSuspicious && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 ring-1 ring-rose-200">
+                              <AlertTriangle className="h-2.5 w-2.5" /> IP suspecte
+                            </span>
+                          )}
+                          {isCritical && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 ring-1 ring-rose-200">
+                              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Critique
+                            </span>
+                          )}
+                          {log.severity === "warning" && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 ring-1 ring-amber-200">
+                              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> À surveiller
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
                     {/* Module */}
                     <div className="text-xs font-medium text-slate-600">

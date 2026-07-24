@@ -131,6 +131,43 @@
   50% { background-color: oklch(0.97 0.015 25 / 40%); }
 }
 
+/* Verdict card entrance animations (CSS-based for reliability) */
+@keyframes verdict-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes verdict-fade-up-sm {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes verdict-fade-up-xs {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes verdict-stamp {
+  0% { opacity: 0; transform: scale(0) rotate(-25deg); }
+  60% { opacity: 1; transform: scale(1.1) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes verdict-progress-grow {
+  from { width: 0; }
+}
+
+.verdict-anim-card { animation: verdict-fade-up 0.55s ease-out both; }
+.verdict-anim-col-1 { animation: verdict-fade-up-sm 0.4s ease-out 0.1s both; }
+.verdict-anim-col-2 { animation: verdict-fade-up-sm 0.4s ease-out 0.2s both; }
+.verdict-anim-col-3 { animation: verdict-fade-up-sm 0.4s ease-out 0.3s both; }
+.verdict-anim-text { animation: verdict-fade-up-xs 0.5s ease-out 0.6s both; }
+.verdict-anim-stamp { animation: verdict-stamp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.verdict-anim-takeaway-1 { animation: verdict-fade-up-sm 0.45s ease-out 0.1s both; }
+.verdict-anim-takeaway-2 { animation: verdict-fade-up-sm 0.45s ease-out 0.2s both; }
+.verdict-anim-takeaway-3 { animation: verdict-fade-up-sm 0.45s ease-out 0.3s both; }
+.verdict-anim-progress { animation: verdict-progress-grow 0.8s ease-out 0.2s both; }
+
 /* Scrollbar styling for max-h containers */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

@@ -33,6 +33,9 @@ import {
   type DifficultyMode,
 } from "@/components/audit/difficulty-selector";
 import { AuditorNotebook } from "@/components/audit/auditor-notebook";
+import { AuditCommandCenter } from "@/components/audit/audit-command-center";
+import { AuditorVerdict } from "@/components/audit/auditor-verdict";
+import { SectionDivider } from "@/components/audit/section-divider";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -437,11 +440,15 @@ export default function Home() {
       <main className="flex-1">
         <MissionBriefing />
 
+        <SectionDivider variant="emerald" compact />
+
         <DifficultySelector
           currentMode={difficultyMode}
           onModeChange={handleDifficultyChange}
           isLocked={difficultyLocked}
         />
+
+        <SectionDivider variant="amber" compact />
 
         <LogsTable
           logs={erpLogs}
@@ -457,6 +464,8 @@ export default function Home() {
           onClose={closeDetail}
           revealed={revealed}
         />
+
+        <SectionDivider variant="slate" compact />
 
         <InvestigationPanel
           flaggedIds={flaggedIds}
@@ -479,11 +488,19 @@ export default function Home() {
 
         <AuditAnalysis constats={constats} revealed={revealed} />
 
+        {revealed && <SectionDivider variant="rose" label="Chaîne causale" />}
+
         <RiskFlowDiagram revealed={revealed} />
+
+        {revealed && <SectionDivider variant="fuchsia" label="Chronologie" />}
 
         <FraudTimeline revealed={revealed} />
 
+        {revealed && <SectionDivider variant="teal" label="Cas réels" />}
+
         {revealed && <RealWorldParallels revealed={revealed} />}
+
+        {revealed && <SectionDivider variant="slate" label="Bilan" />}
 
         <ComparisonHeatmap
           logs={erpLogs}
@@ -500,7 +517,11 @@ export default function Home() {
           />
         )}
 
+        {revealed && <SectionDivider variant="amber" label="Référentiel" />}
+
         <MethodologyGlossary revealed={revealed} />
+
+        {revealed && <SectionDivider variant="emerald" label="Réussites" />}
 
         <AchievementBadges
           flaggedIds={flaggedIds}
@@ -522,6 +543,28 @@ export default function Home() {
             onReset={handleQuizReset}
           />
         )}
+
+        {/* Auditor's final verdict — appears only after reveal + quiz submitted */}
+        {revealed && quizSubmitted && (
+          <AuditorVerdict
+            revealed={revealed}
+            quizSubmitted={quizSubmitted}
+            correctFlags={correctFlags}
+            totalFindings={TOTAL_FINDINGS}
+            falsePositives={falsePositives}
+            missed={TOTAL_FINDINGS - correctFlags}
+            accuracy={accuracy}
+            hintPenalty={hintPenalty}
+            hintsUsed={hintsUsed}
+            timedMode={timedMode}
+            elapsedSeconds={elapsedSeconds}
+            quizCorrectCount={quizQuestions.filter(
+              (q) => quizAnswers[q.id] === q.correct,
+            ).length}
+            quizTotal={quizQuestions.length}
+            onReset={handleResetRequest}
+          />
+        )}
       </main>
 
       <AuditFooter />
@@ -530,6 +573,40 @@ export default function Home() {
       {/* Auditor's Notebook — floating button + slide-out drawer */}
       <div className="no-print">
         <AuditorNotebook flaggedIds={flaggedIds} />
+      </div>
+
+      {/* Audit Command Center — sticky floating mini-dashboard */}
+      <div className="no-print">
+        <AuditCommandCenter
+          flaggedCount={flaggedIds.length}
+          totalFindings={TOTAL_FINDINGS}
+          correctFlags={correctFlags}
+          falsePositives={falsePositives}
+          missed={TOTAL_FINDINGS - correctFlags}
+          accuracy={accuracy}
+          hintPenalty={hintPenalty}
+          revealed={revealed}
+          problemGroups={[
+            {
+              code: "P1",
+              label: "Conflit SoD",
+              ids: [3, 4, 6],
+              flaggedCount: [3, 4, 6].filter((id) => flaggedIds.includes(id)).length,
+            },
+            {
+              code: "P2",
+              label: "Accès PAM suspect",
+              ids: [1, 2],
+              flaggedCount: [1, 2].filter((id) => flaggedIds.includes(id)).length,
+            },
+            {
+              code: "P3",
+              label: "Contournement",
+              ids: [7, 8],
+              flaggedCount: [7, 8].filter((id) => flaggedIds.includes(id)).length,
+            },
+          ]}
+        />
       </div>
 
       {/* Reset confirmation dialog */}

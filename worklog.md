@@ -728,3 +728,126 @@ Priority Recommendations for Next Phase:
 2. Consider adding a dark mode toggle using next-themes
 3. Add more micro-interactions (e.g., confetti burst when revealing each problem group completion)
 4. Consider adding a "comparison with peers" feature if multi-user support is ever added
+
+---
+Task ID: 7-b
+Agent: full-stack-developer (Auditor Verdict Card)
+Task: Create auditor-verdict.tsx final grade card component with composite scoring and personalized takeaways.
+
+Work Log:
+- Read worklog.md, page.tsx (shared state pattern), audit-data.ts (EXPECTED_FINDING_IDS, quiz structure), achievement-badges.tsx and self-evaluation.tsx to match visual style and color conventions.
+- Designed a self-contained "Auditor's Verdict" card with: visibility rule (revealed && quizSubmitted), composite score = detectionScore*0.6 + quizScore*0.4, grade thresholds A≥90/B 75–89/C 60–74/D <60.
+- Implemented a notary-stamp-style SVG seal (concentric circles + dashed strokes + 12 radial ticks) with a spring Framer Motion entrance (scale 0 → 1.1 → 1, rotate -25 → 6 → 0) and aria-label/role="img".
+- Built a 3-column score breakdown (Détection / Quiz / Conditions d'audit) with Crosshair/Brain/Settings icons, big numbers, mini progress bars and contextual footer lines (false positives, missed, hint penalty, timed mode + formatted mm:ss, speed bonus mention).
+- Generated personalized pedagogical takeaways (2 always + 1 conditional on hintsUsed) with Lightbulb icon, themed 4px left border, staggered whileInView entrance.
+- Added a CTA footer with a "Réinitialiser la session" button wired to the onReset callback prop.
+- Enforced color rules: emerald (A), teal (B), amber (C), rose (D), slate (neutral). NO indigo, NO blue anywhere.
+- Used semantic HTML (section/h2/h3), aria-label on seal, aria-labelledby on section, paired color with text/icon for accessibility, no `any` types, strict TypeScript, cn() from @/lib/utils.
+
+Stage Summary:
+- File created: src/components/audit/auditor-verdict.tsx (~705 lines)
+- Component is self-contained, NOT yet wired into page.tsx (main agent will integrate)
+- Lint: pass (zero errors)
+- Key APIs exported: AuditorVerdict (named export), AuditorVerdictProps (named interface)
+- Grade thresholds: A≥90, B 75–89, C 60–74, D <60
+- Color themes: A=emerald (Trophy, "Œil d'aigle"), B=teal (Award, "Bon reflexe d'audit"), C=amber (AlertCircle, "Bases à consolider"), D=rose (AlertTriangle, "Revoir les fondamentaux")
+
+---
+Task ID: 7-a
+Agent: full-stack-developer (Audit Command Center)
+Task: Create sticky floating audit-command-center.tsx component showing live investigation metrics.
+
+Work Log:
+- Read /home/z/my-project/worklog.md to understand the 5+ rounds of previous enhancements, the 20+ existing components, and the project's visual language (emerald/amber/rose/fuchsia/slate/teal palette, no indigo/blue).
+- Read /home/z/my-project/src/app/page.tsx to understand the shared state pattern: EXPECTED_FINDING_IDS = [1, 2, 3, 4, 6, 7, 8] (totalFindings=7), problemGroups structure (P1=[3,4,6] SoD amber, P2=[1,2] PAM rose, P3=[7,8] Override fuchsia), accuracy calc with hintPenalty + accuracyCap, `revealed` flag controlling post-investigation UI.
+- Read /home/z/my-project/src/components/audit/investigation-panel.tsx to learn the established visual style: Mission Control card with rounded-2xl borders, slate-200/80 borders, slate-50/80 section backgrounds, emerald/amber/rose/fuchsia Badge variants, problem-group progress with id boxes + Sparkles completion indicator, animated counters via AnimatedCounter.
+- Read /home/z/my-project/src/lib/audit-data.ts to confirm erpLogs structure (id, problem: "sod"|"pam"|"override"|"null") and the per-problem ID groupings.
+- Read /home/z/my-project/src/components/audit/scroll-utils.tsx to confirm the existing AnimatedCounter pattern (useState/useEffect) and BackToTopButton scroll-threshold pattern (window.scrollY > 600). Chose to use framer-motion's useSpring + useMotionValueEvent for the new AnimatedAccuracy helper to deliver a true spring animation per the task spec.
+- Verified /home/z/my-project/src/app/globals.css contains `.no-print` rule that hides elements during printing — confirmed wrapping the component in a `no-print` div is sufficient.
+- Created `src/components/audit/audit-command-center.tsx` (~370 lines) with:
+  - "use client" directive, named export `AuditCommandCenter`, exported types `AuditCommandCenterProps` + `ProblemGroupStat`.
+  - Props interface exactly as specified: flaggedCount, totalFindings, correctFlags, falsePositives, missed, accuracy, hintPenalty, revealed, problemGroups[{code, label, ids, flaggedCount}].
+  - Visibility rule: scroll listener on window, `setVisible(window.scrollY > 500)`. Hidden until past hero, hides entirely (AnimatePresence exit) when `revealed === true`.
+  - Position: desktop `fixed right-4 top-1/2 -translate-y-1/2 z-40 w-[220px] hidden sm:block`; mobile `fixed bottom-4 left-4 right-4 z-40 sm:hidden`. Both wrapped in `no-print` div with role="status" + aria-label.
+  - Desktop card layout: rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xl.
+    - Header: pulsing emerald dot (animate-ping outer + bg-emerald-500 inner) + "LIVE" badge (emerald) + "Command Center" label (slate-500 uppercase tracking-wider).
+    - Main precision: 92x92 SVG circular ring (strokeDasharray + animated strokeDashoffset via framer-motion spring) with text-3xl font-bold tabular-nums accuracy value + "%" inside, color-coded by tier (emerald ≥80, amber 50–79, rose <50). Tier label below ("Excellent"/"À améliorer"/"Critique"). Subtle ring-glow background tint matching tier color.
+    - Stats row: 2-col grid — "Détectées" card (emerald, Target icon, correctFlags/totalFindings) and "Faux positifs" card (rose, AlertTriangle icon, falsePositives count).
+    - Problem-group mini progress: 3 rows (P1 amber/P2 rose/P3 fuchsia Badge), each with N segments (one per id in the group) — lit emerald when `i < flaggedCount`, gray otherwise, animated backgroundColor transition, plus `flaggedCount/totalInGroup` text (emerald when complete).
+    - Hint penalty indicator (only if hintPenalty > 0): amber pill with Zap icon + "-X% indices" text.
+    - Footer: dynamic text showing missed count + total flagged count, or "Toutes les anomalies détectées !" when missed=0.
+  - Mobile bar layout: rounded-2xl, slim, with precision% on left (Crosshair icon, AnimatedAccuracy, tier-colored), "X/7 détectées" in middle (emerald), mini 3-row indicator on right (P1/P2/P3 each with a small horizontal segment bar showing per-group progress: gray→group color→emerald when complete).
+  - Animations: framer-motion AnimatePresence wrapper, desktop initial {opacity:0, x:30} → animate {opacity:1, x:0} → exit {opacity:0, x:30}, spring transition (stiffness:260, damping:24). Mobile uses y-axis variant. Pulsing LIVE dot via animate-ping. Precision ring animates strokeDashoffset with spring. AnimatedAccuracy uses useSpring + useMotionValueEvent to smoothly count up/down.
+  - Color rules enforced: NO indigo/blue anywhere. Emerald (success/detected), rose (false positive/critical/P2), amber (warning/P1), fuchsia (override/P3), slate (neutral), no teal needed. Color palette matches InvestigationPanel exactly.
+  - Accessibility: role="status" on wrapper, aria-label="Statistiques d'audit en direct", aria-hidden="true" on all decorative SVG/icons, text contrast WCAG AA (text-slate-500 minimum, color-coded text uses 600/700 weights for AA contrast on tinted backgrounds).
+  - Code style: TypeScript strict, no `any` types, `cn` from @/lib/utils, lucide-react icons (Crosshair, Target, AlertTriangle, Zap), explicit type for ProblemGroupStat, const assertions on color maps to prevent Tailwind purge issues (mirrors difficulty-selector pattern).
+- Ran `bun run lint` — passed clean (0 errors, 0 warnings).
+
+Stage Summary:
+- File created: src/components/audit/audit-command-center.tsx (~370 lines)
+- Component is self-contained, NOT yet wired into page.tsx (main agent will integrate)
+- Lint: pass
+- Key APIs exported: AuditCommandCenter (named export), AuditCommandCenterProps (interface), ProblemGroupStat (interface)
+
+---
+Task ID: 7
+Agent: web-dev-reviewer (cron round 6)
+Task: QA via agent-browser + VLM, add new features (Audit Command Center sticky widget, Auditor's Verdict final grade card, Section Dividers) and improve styling (hero radar sweep animation, log row hover indicators, meta-card hover accents). Fix Framer Motion whileInView bug on conditionally-rendered components.
+
+Work Log:
+- Read worklog from Round 5 (stable, 9/10 VLM polish, 20+ components, 7 quiz questions).
+- QA testing with agent-browser on initial state: confirmed no console errors, no hydration issues, all 12 sections render after reveal. Page body height ~16751px.
+- Verified localStorage persistence: previous QA session left revealed=true in localStorage, correctly hides Command Center.
+- Ran `bun run lint` clean (0 errors, 0 warnings) at start and after every change.
+- Identified two parallel new features to build via subagents:
+  - 7-a: Audit Command Center — sticky floating mini-dashboard (live precision ring, problem-group progress, hint penalty indicator).
+  - 7-b: Auditor's Verdict Card — final graded summary block (A/B/C/D grade seal, score breakdown, personalized pedagogical takeaways).
+- Both subagents completed successfully; components are self-contained with proper TypeScript interfaces.
+
+Main agent integration work:
+- Created `src/components/audit/section-divider.tsx` — premium animated section divider with color variants (emerald/amber/rose/fuchsia/teal/slate), optional centered label, scale-in animation from center, diamond accent. Used between every major section.
+- Integrated AuditCommandCenter into page.tsx with computed problemGroups array (P1: [3,4,6], P2: [1,2], P3: [7,8]). Placed in no-print wrapper. Auto-hides on reveal.
+- Integrated AuditorVerdict into page.tsx after SelfEvaluation. Conditional render: `revealed && quizSubmitted`. Passes computed quizCorrectCount and onReset callback.
+- Added 8 SectionDividers between sections (emerald/amber/slate/rose/fuchsia/teal variants with labels "Chaîne causale", "Chronologie", "Cas réels", "Bilan", "Référentiel", "Réussites").
+
+Styling improvements (mandatory):
+- Hero radar sweep: Added rotating conic-gradient (12s linear rotation) at 7% opacity in audit-header.tsx, with 4 concentric pulsing rings. Suggests "audit surveillance" without being distracting.
+- Hero meta cards: Added staggered entrance animation (delay 0.08s per card), hover lift (y: -2), emerald accent bar that slides in from left on hover, emerald icon color shift on hover.
+- Logs table: Added hover-revealed risk indicators (mobile only) showing after-hours, IP suspecte, Critique, À surveiller badges. Added native `title` attribute for browser tooltip with log summary. Added left-edge accent bar that slides in on hover (emerald if flagged, rose if critical, slate otherwise).
+
+Bug fix (critical):
+- Discovered that AuditorVerdict card had opacity:0 even after scroll — Framer Motion `whileInView` and `animate` props were not firing on conditionally-rendered components. The card mounts only when `revealed && quizSubmitted` becomes true, but Framer Motion's animation loop wasn't picking up the mount.
+- Solution: Replaced ALL Framer Motion animations in auditor-verdict.tsx with CSS keyframe animations defined in globals.css (`verdict-anim-card`, `verdict-anim-stamp`, `verdict-anim-col-1/2/3`, `verdict-anim-text`, `verdict-anim-takeaway-1/2/3`, `verdict-anim-progress`). Removed `motion` import entirely.
+- CSS animations use `animation-fill-mode: both` to ensure the element renders at its final state after animation completes. Verified card opacity is now 1 after fix.
+- VLM rating for verdict card went from 2/10 (invisible) to 8/10 after fix.
+
+Verification Results (agent-browser + VLM):
+- ✅ Lint clean (0 errors, 0 warnings).
+- ✅ Dev server stable (200 responses, no runtime errors).
+- ✅ No console errors / no hydration issues.
+- ✅ All 7 expected anomalies flagged successfully.
+- ✅ Reveal button works, shows all 13 sections including new AuditorVerdict.
+- ✅ Quiz: 7 questions answerable, submit validates, shows score 7/7.
+- ✅ Auditor Verdict appears after quiz submit with grade A, score 100/100, seal animation, 3 score columns, 3 pedagogical takeaways.
+- ✅ Audit Command Center: hidden initially, appears after scroll past 500px (verified at scrollY=800), auto-hides on reveal.
+- ✅ Section Dividers: 8 dividers render between sections with proper color variants and labels.
+- ✅ Hero radar animation: rotating conic gradient + pulsing rings render in hero.
+- ✅ Hero VLM rating: 9/10 ("highly polished, professional dashboard design", "tech-audit atmosphere", "excellent typography hierarchy").
+- ✅ Verdict VLM rating: 8/10 ("grade seal is excellent", "concentric circles, glowing green background, bold typography create strong sense of achievement", "definitive and rewarding conclusion").
+
+Stage Summary:
+- Files created: section-divider.tsx (~140 lines), audit-command-center.tsx (by subagent, ~485 lines), auditor-verdict.tsx (by subagent, ~680 lines after CSS animation refactor).
+- Files modified: page.tsx (import + render integration of 3 new components + 8 SectionDividers), audit-header.tsx (radar sweep + meta card hover accents), logs-table.tsx (hover indicators + title attr + accent bar), globals.css (9 verdict CSS keyframe animations), auditor-verdict.tsx (replaced Framer Motion with CSS animations).
+- App now has 23 components (up from 20), 13 distinct sections after reveal (up from 12).
+- All previous functionality preserved; no regressions detected.
+- The Framer Motion whileInView bug on conditionally-rendered components is now documented for future reference — use CSS animations or `animate` (not `whileInView`) for components that mount after state changes.
+
+Unresolved / Next steps (for next cron round):
+- The Framer Motion whileInView issue may affect other conditionally-rendered components. Consider auditing achievement-badges.tsx, real-world-parallels.tsx for similar reliability issues.
+- PDF export (using pdf skill) — currently JSON + print stylesheet only.
+- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+- Internationalization (EN/FR toggle).
+- Backend API + Prisma leaderboard for class scores.
+- Audio narration of auditor's analysis for accessibility.
+- Dark mode toggle (next-themes integration).
+- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
