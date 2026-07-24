@@ -1,0 +1,304 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Flag,
+  FlagOff,
+  Clock,
+  User,
+  Building,
+  Activity,
+  Globe,
+  Moon,
+  AlertTriangle,
+  Search,
+  RotateCcw,
+} from "lucide-react";
+import { type ErpLog, type Severity } from "@/lib/audit-data";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  logs: ErpLog[];
+  flaggedIds: number[];
+  onToggleFlag: (id: number) => void;
+  revealed: boolean;
+}
+
+const severityStyles: Record<
+  Severity,
+  { dot: string; row: string; badge: string }
+> = {
+  info: {
+    dot: "bg-slate-300",
+    row: "",
+    badge: "bg-slate-100 text-slate-600 border-slate-200",
+  },
+  warning: {
+    dot: "bg-amber-400",
+    row: "bg-amber-50/40",
+    badge: "bg-amber-100 text-amber-700 border-amber-200",
+  },
+  critical: {
+    dot: "bg-rose-500",
+    row: "bg-rose-50/50",
+    badge: "bg-rose-100 text-rose-700 border-rose-200",
+  },
+};
+
+const problemLabels: Record<string, { short: string; color: string }> = {
+  sod: { short: "SoD", color: "bg-amber-100 text-amber-700 border-amber-200" },
+  pam: { short: "PAM", color: "bg-rose-100 text-rose-700 border-rose-200" },
+  override: { short: "Override", color: "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200" },
+};
+
+export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
+  const [query, setQuery] = useState("");
+  const [onlyFlagged, setOnlyFlagged] = useState(false);
+
+  const filtered = useMemo(() => {
+    return logs.filter((l) => {
+      if (onlyFlagged && !flaggedIds.includes(l.id)) return false;
+      if (!query.trim()) return true;
+      const q = query.toLowerCase();
+      return (
+        l.user.toLowerCase().includes(q) ||
+        l.department.toLowerCase().includes(q) ||
+        l.action.toLowerCase().includes(q) ||
+        l.module.toLowerCase().includes(q) ||
+        l.ip.toLowerCase().includes(q)
+      );
+    });
+  }, [logs, query, onlyFlagged, flaggedIds]);
+
+  return (
+    <section id="logs" className="scroll-mt-20">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+                <Activity className="h-4 w-4" />
+              </span>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Journal d&apos;activité ERP
+              </h2>
+            </div>
+            <p className="mt-1 text-sm text-slate-600">
+              Extrait du SIEM consolidé — 15 octobre 2023 ·{" "}
+              <span className="font-medium text-slate-900">
+                {logs.length} entrées
+              </span>{" "}
+              ·{" "}
+              <span className="font-medium text-emerald-700">
+                {flaggedIds.length} signalées
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filtrer (utilisateur, module, IP…)"
+                className="h-9 w-full pl-8 sm:w-64"
+              />
+            </div>
+            <Button
+              variant={onlyFlagged ? "default" : "outline"}
+              size="sm"
+              onClick={() => setOnlyFlagged((v) => !v)}
+              className="h-9"
+            >
+              <Flag className="mr-1.5 h-3.5 w-3.5" />
+              Signalées
+            </Button>
+            {(query || onlyFlagged) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setOnlyFlagged(false);
+                }}
+                className="h-9"
+              >
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                Reset
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Tableau */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {/* En-tête colonnes */}
+          <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_44px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
+            <div className="text-center">#</div>
+            <div className="flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Heure
+            </div>
+            <div className="flex items-center gap-1">
+              <User className="h-3 w-3" /> Utilisateur
+            </div>
+            <div className="flex items-center gap-1">
+              <Building className="h-3 w-3" /> Département
+            </div>
+            <div>Action effectuée</div>
+            <div className="flex items-center gap-1">
+              <Activity className="h-3 w-3" /> Module
+            </div>
+            <div className="flex items-center gap-1">
+              <Globe className="h-3 w-3" /> Adresse IP
+            </div>
+            <div />
+          </div>
+
+          {/* Lignes */}
+          <div className="divide-y divide-slate-100">
+            <AnimatePresence>
+              {filtered.map((log) => {
+                const flagged = flaggedIds.includes(log.id);
+                const sev = severityStyles[log.severity];
+                const isCritical = log.severity === "critical";
+                return (
+                  <motion.button
+                    key={log.id}
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, height: 0 }}
+                    onClick={() => onToggleFlag(log.id)}
+                    className={cn(
+                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_44px] lg:items-center lg:gap-3",
+                      sev.row,
+                      flagged && "ring-2 ring-inset ring-emerald-400/60",
+                      isCritical &&
+                        revealed &&
+                        "bg-rose-50/70 ring-1 ring-inset ring-rose-200"
+                    )}
+                  >
+                    {/* Numéro + pastille gravité */}
+                    <div className="flex items-center gap-2 lg:justify-center">
+                      <span
+                        className={cn("h-2 w-2 shrink-0 rounded-full", sev.dot)}
+                        title={log.severity}
+                      />
+                      <span className="font-mono text-xs text-slate-400">
+                        #{log.id.toString().padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    {/* Heure */}
+                    <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-slate-900">
+                      {log.afterHours && (
+                        <Moon className="h-3.5 w-3.5 text-purple-600" />
+                      )}
+                      {log.time}
+                    </div>
+
+                    {/* Utilisateur */}
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-slate-900">
+                        {log.user}
+                      </div>
+                      {revealed && log.problem && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "mt-0.5 border",
+                            problemLabels[log.problem].color
+                          )}
+                        >
+                          {problemLabels[log.problem].short}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Département */}
+                    <div className="truncate text-xs text-slate-600">
+                      {log.department}
+                    </div>
+
+                    {/* Action */}
+                    <div className="text-sm text-slate-700">{log.action}</div>
+
+                    {/* Module */}
+                    <div className="text-xs font-medium text-slate-500">
+                      {log.module}
+                    </div>
+
+                    {/* IP */}
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "font-mono text-xs",
+                          log.ipSuspicious
+                            ? "font-bold text-rose-600"
+                            : "text-slate-500"
+                        )}
+                      >
+                        {log.ip}
+                      </span>
+                      {log.ipSuspicious && (
+                        <AlertTriangle className="h-3.5 w-3.5 text-rose-500" />
+                      )}
+                    </div>
+
+                    {/* Bouton flag */}
+                    <div className="flex justify-end">
+                      <span
+                        className={cn(
+                          "flex h-7 w-7 items-center justify-center rounded-md border transition-all",
+                          flagged
+                            ? "border-emerald-500 bg-emerald-500 text-white"
+                            : "border-slate-200 bg-white text-slate-400 group-hover:border-slate-300 group-hover:text-slate-600"
+                        )}
+                      >
+                        {flagged ? (
+                          <Flag className="h-3.5 w-3.5" />
+                        ) : (
+                          <FlagOff className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="px-4 py-12 text-center text-sm text-slate-400">
+              Aucune entrée ne correspond au filtre.
+            </div>
+          )}
+        </div>
+
+        {/* Légende */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-slate-300" /> Information
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amber-400" /> À surveiller
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-rose-500" /> Critique
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Moon className="h-3 w-3 text-purple-600" /> Hors heures ouvrées
+          </span>
+          <span className="flex items-center gap-1.5">
+            <AlertTriangle className="h-3 w-3 text-rose-500" /> IP inhabituelle
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
