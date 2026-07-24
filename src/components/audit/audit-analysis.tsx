@@ -184,14 +184,16 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                       </div>
                     </div>
 
-                    <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
+                    <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2 lg:gap-8">
                       {/* Résumé + Risques */}
-                      <div>
-                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-                          <AlertTriangle className="h-4 w-4" />
-                          Synthèse &amp; risques
-                        </h4>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                      <div className="lg:border-r lg:border-slate-200/80 lg:pr-8">
+                        <div className="mb-3 flex items-center gap-2 rounded-md bg-slate-100/70 px-2.5 py-1.5">
+                          <AlertTriangle className="h-4 w-4 text-slate-700" />
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                            Synthèse &amp; risques
+                          </h4>
+                        </div>
+                        <p className="text-sm leading-relaxed text-slate-700">
                           {c.summary}
                         </p>
 
@@ -250,12 +252,14 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                       </div>
 
                       {/* Recommandations */}
-                      <div>
-                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
-                          <CheckCircle2 className="h-4 w-4" />
-                          Recommandations de contrôle
-                        </h4>
-                        <ol className="mt-3 space-y-3">
+                      <div className="lg:pl-0">
+                        <div className="mb-3 flex items-center gap-2 rounded-md bg-emerald-100/60 px-2.5 py-1.5">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                            Recommandations de contrôle
+                          </h4>
+                        </div>
+                        <ol className="space-y-3">
                           {c.recommendations.map((rec, i) => (
                             <motion.li
                               key={i}
@@ -263,9 +267,9 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                               whileInView={{ opacity: 1, x: 0 }}
                               viewport={{ once: true }}
                               transition={{ duration: 0.3, delay: i * 0.05 }}
-                              className="group flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+                              className="group flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4 transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50 hover:shadow-sm"
                             >
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[11px] font-bold text-white">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[11px] font-bold text-white shadow-sm">
                                 {i + 1}
                               </span>
                               <div className="min-w-0">

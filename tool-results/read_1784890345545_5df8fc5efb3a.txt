@@ -1,0 +1,662 @@
+     1→// ============================================================================
+     2→//  Audit Lab — TechFinance Corp
+     3→//  Données de simulation d'audit (logs ERP, constats, mapping COSO/SOX)
+     4→// ============================================================================
+     5→
+     6→export type Severity = "info" | "warning" | "critical";
+     7→
+     8→export type AuditProblem = "sod" | "pam" | "override" | null;
+     9→
+    10→export interface ErpLog {
+    11→  id: number;
+    12→  time: string;          // HH:MM
+    13→  user: string;
+    14→  department: string;
+    15→  action: string;
+    16→  module: string;
+    17→  ip: string;
+    18→  ipSuspicious?: boolean;
+    19→  afterHours?: boolean;
+    20→  severity: Severity;
+    21→  problem: AuditProblem;  // à quel problème ce log appartient
+    22→  auditorNote?: string;   // note pédagogique révélée à l'analyse
+    23→}
+    24→
+    25→// ---------------------------------------------------------------------------
+    26→//  JOURNAL D'ACTIVITÉ ERP — 15 Octobre 2023
+    27→// ---------------------------------------------------------------------------
+    28→export const erpLogs: ErpLog[] = [
+    29→  {
+    30→    id: 1,
+    31→    time: "03:00",
+    32→    user: "Admin_IT",
+    33→    department: "Direction Informatique",
+    34→    action: "Connexion au module d'administration (hors heures ouvrées)",
+    35→    module: "Administration",
+    36→    ip: "41.203.77.14",
+    37→    ipSuspicious: true,
+    38→    afterHours: true,
+    39→    severity: "critical",
+    40→    problem: "pam",
+    41→    auditorNote:
+    42→      "Connexion nocturne (03:00) depuis une IP externe inhabituelle. Pattern typique d'intrusion ou d'usage abusif d'un compte privilégié. Aucune alerte SIEM déclenchée = défaut de monitoring.",
+    43→  },
+    44→  {
+    45→    id: 2,
+    46→    time: "03:08",
+    47→    user: "Admin_IT",
+    48→    department: "Direction Informatique",
+    49→    action: "Ajout du rôle « Validation des paiements » au compte M.Dubois",
+    50→    module: "Sécurité / Droits d'accès",
+    51→    ip: "41.203.77.14",
+    52→    ipSuspicious: true,
+    53→    afterHours: true,
+    54→    severity: "critical",
+    55→    problem: "pam",
+    56→    auditorNote:
+    57→      "Modification de droits à privilèges SANS contrôle des 4 yeux. Cette action a directement permis le conflit SoD observé plus tard dans la journée (logs #3, #4, #6).",
+    58→  },
+    59→  {
+    60→    id: 3,
+    61→    time: "08:12",
+    62→    user: "M.Dubois",
+    63→    department: "Comptabilité Fournisseurs",
+    64→    action: "Création de la fiche fournisseur « ConsultingPro SARL »",
+    65→    module: "Fournisseurs (AP)",
+    66→    ip: "192.168.1.45",
+    67→    severity: "warning",
+    68→    problem: "sod",
+    69→    auditorNote:
+    70→      "Création de fournisseur = tâche à haut risque (risque de fournisseur fictif / ghost vendor). Doit toujours être séparée de la saisie de facture et du paiement.",
+    71→  },
+    72→  {
+    73→    id: 4,
+    74→    time: "08:45",
+    75→    user: "M.Dubois",
+    76→    department: "Comptabilité Fournisseurs",
+    77→    action: "Saisie de la facture FA-2023-8842 — 12 500 €",
+    78→    module: "Factures fournisseurs",
+    79→    ip: "192.168.1.45",
+    80→    severity: "warning",
+    81→    problem: "sod",
+    82→    auditorNote:
+    83→      "Même utilisateur (M.Dubois) saisit la facture du fournisseur qu'il vient de créer. Absence de contrôle Maker-Checker : aucune tierce personne ne valide l'existence réelle du service.",
+    84→  },
+    85→  {
+    86→    id: 5,
+    87→    time: "09:30",
+    88→    user: "M.Petit",
+    89→    department: "Trésorerie",
+    90→    action: "Connexion au module de paiement (consultation, aucune action)",
+    91→    module: "Trésorerie",
+    92→    ip: "192.168.1.78",
+    93→    severity: "info",
+    94→    problem: null,
+    95→    auditorNote:
+    96→      "Activité neutre. M.Petit (Trésorerie) consulte sans agir — c'est précisément ce que M.Dubois aurait dû NE PAS pouvoir faire lui-même.",
+    97→  },
+    98→  {
+    99→    id: 6,
+   100→    time: "10:15",
+   101→    user: "M.Dubois",
+   102→    department: "Comptabilité Fournisseurs",
+   103→    action: "Validation et lancement du virement FA-2023-8842",
+   104→    module: "Paiements",
+   105→    ip: "192.168.1.45",
+   106→    severity: "critical",
+   107→    problem: "sod",
+   108→    auditorNote:
+   109→      "Point culminant du conflit SoD : M.Dubois a créé le fournisseur (#3), saisi la facture (#4) ET lancé le paiement (#6). Schéma complet de fraude au fournisseur fictif rendu possible.",
+   110→  },
+   111→  {
+   112→    id: 7,
+   113→    time: "10:22",
+   114→    user: "Système",
+   115→    department: "— (processus automatique)",
+   116→    action: "🚫 Paiement bloqué : dépassement de seuil (contrôle automatique > 10 000 €)",
+   117→    module: "Contrôles automatiques",
+   118→    ip: "—",
+   119→    severity: "info",
+   120→    problem: "override",
+   121→    auditorNote:
+   122→      "Le contrôle automatique a correctement fonctionné (key control SOX). MAIS il a été contourné manuellement 18 minutes plus tard (log #8). C'est ce contournement qui est le vrai problème.",
+   123→  },
+   124→  {
+   125→    id: 8,
+   126→    time: "10:40",
+   127→    user: "Admin_IT",
+   128→    department: "Direction Informatique",
+   129→    action: "🔓 Déblocage manuel du paiement FA-2023-8842 (contournement du contrôle)",
+   130→    module: "Contrôles / Paramétrage",
+   131→    ip: "192.168.1.10",
+   132→    severity: "critical",
+   133→    problem: "override",
+   134→    auditorNote:
+   135→      "Contournement manuel d'un contrôle clé SOX par un administrateur IT. Cela transforme une simple 'deficiency' en 'material weakness' potentielle. Un admin technique ne doit JAMAIS pouvoir intervenir sur une transaction financière.",
+   136→  },
+   137→  {
+   138→    id: 9,
+   139→    time: "11:05",
+   140→    user: "M.Lambert",
+   141→    department: "Achats",
+   142→    action: "Saisie d'une commande fournisseur C-2023-3321",
+   143→    module: "Achats",
+   144→    ip: "192.168.1.92",
+   145→    severity: "info",
+   146→    problem: null,
+   147→    auditorNote: "Activité normale. Sert de point de comparaison pour les logs anormaux.",
+   148→  },
+   149→  {
+   150→    id: 10,
+   151→    time: "14:20",
+   152→    user: "M.Garcia",
+   153→    department: "Comptabilité Clients",
+   154→    action: "Validation d'une remise commerciale client (-5%)",
+   155→    module: "Clients (AR)",
+   156→    ip: "192.168.1.61",
+   157→    severity: "info",
+   158→    problem: null,
+   159→    auditorNote:
+   160→      "Activité a priori normale, mais un auditeur vérifierait le seuil d'autorisation des remises (conflit SoD potentiel sur le cycle revenus).",
+   161→  },
+   162→];
+   163→
+   164→// ---------------------------------------------------------------------------
+   165→//  CONSTATS D'AUDIT
+   166→// ---------------------------------------------------------------------------
+   167→export type RiskSeverity = "critical" | "high" | "medium";
+   168→
+   169→export interface Constat {
+   170→  id: number;
+   171→  code: string;
+   172→  title: string;
+   173→  icon: string;
+   174→  severity: Severity;
+   175→  logIds: number[];
+   176→  summary: string;
+   177→  risks: { label: string; detail: string; severity: RiskSeverity }[];
+   178→  fraudType?: string;
+   179→  recommendations: { action: string; detail?: string }[];
+   180→  framework: "SoD" | "PAM" | "SOX/COSO";
+   181→}
+   182→
+   183→export const constats: Constat[] = [
+   184→  {
+   185→    id: 1,
+   186→    code: "C1",
+   187→    title: "Conflit de Séparation des Tâches (SoD)",
+   188→    icon: "users",
+   189→    severity: "critical",
+   190→    logIds: [3, 4, 6],
+   191→    summary:
+   192→      "M.Dubois a réalisé trois tâches incompatibles sur le cycle fournisseurs : création du fournisseur, saisie de la facture (12 500 €) et lancement du paiement.",
+   193→    risks: [
+   194→      {
+   195→        label: "Fraude au fournisseur fictif (ghost vendor)",
+   196→        detail:
+   197→          "Rien n'empêche M.Dubois de créer un fournisseur dont il contrôle le RIB, de saisir une fausse facture, puis de la payer lui-même. Schéma classique de détournement d'actifs.",
+   198→        severity: "critical",
+   199→      },
+   200→      {
+   201→        label: "Auto-validation de factures",
+   202→        detail:
+   203→          "Sans contrôle Maker-Checker, aucune tierce personne ne vérifie la réalité du service rendu ou de la marchandise reçue.",
+   204→        severity: "high",
+   205→      },
+   206→      {
+   207→        label: "Altération du référentiel fournisseurs",
+   208→        detail:
+   209→          "La création et la modification des données bancaires (RIB/IBAN) sont des tâches à très haut risque — elles doivent toujours être séparées de la saisie et du paiement.",
+   210→        severity: "high",
+   211→      },
+   212→      {
+   213→        label: "Impact comptable",
+   214→        detail:
+   215→          "La charge est enregistrée à tort : surstatement des charges et passifs, résultat minoré, états financiers erronés.",
+   216→        severity: "medium",
+   217→      },
+   218→    ],
+   219→    fraudType: "Asset misappropriation — détournement d'actifs via le cycle achats/fournisseurs (ACFE)",
+   220→    recommendations: [
+   221→      {
+   222→        action: "Instaurer une matrice d'incompatibilité des rôles (SoD Matrix)",
+   223→        detail:
+   224→          "Interdire à un même utilisateur de cumuler : création fournisseur + saisie facture, saisie facture + validation paiement, création fournisseur + modification RIB.",
+   225→      },
+   226→      {
+   227→        action: "Principe du « Maker-Checker »",
+   228→        detail:
+   229→          "Toute création de fournisseur et tout paiement > seuil doivent être approuvés par un second validateur d'un service différent.",
+   230→      },
+   231→      {
+   232→        action: "Revue périodique mensuelle du référentiel fournisseurs",
+   233→        detail:
+   234→          "Par un responsable indépendant, avec contrôle de cohérence RIB / raison sociale.",
+   235→      },
+   236→      {
+   237→        action: "Rapprochement automatique 3-way matching",
+   238→        detail:
+   239→          "Bons de commande / bons de réception / factures doivent être rapprochés automatiquement.",
+   240→      },
+   241→      {
+   242→        action: "Tests d'audit SoD trimestriels",
+   243→        detail:
+   244→          "Via un outil de revue des droits (Fastpath, Curina, AuditLCS).",
+   245→      },
+   246→    ],
+   247→    framework: "SoD",
+   248→  },
+   249→  {
+   250→    id: 2,
+   251→    code: "C2",
+   252→    title: "Accès à Privilège Suspect (PAM)",
+   253→    icon: "shield",
+   254→    severity: "critical",
+   255→    logIds: [1, 2, 8],
+   256→    summary:
+   257→      "Le compte Admin_IT s'est connecté à 03h00 depuis une IP externe inhabituelle, a modifié les droits de M.Dubois sans contrôle des 4 yeux, puis a contourné manuellement un contrôle automatique de paiement.",
+   258→    risks: [
+   259→      {
+   260→        label: "Délégation abusive",
+   261→        detail:
+   262→          "Un administrateur peut s'attribuer ou attribuer à autrui des droits hors de son périmètre légitime, sans traçabilité ni contrôle.",
+   263→        severity: "high",
+   264→      },
+   265→      {
+   266→        label: "Piratage / compromission de compte",
+   267→        detail:
+   268→          "Connexion nocturne + IP externe = pattern typique d'intrusion (MITRE ATT&CK — Valid Accounts, T1078). Le compte admin a pu être volé.",
+   269→        severity: "critical",
+   270→      },
+   271→      {
+   272→        label: "Contournement de contrôle (control override)",
+   273→        detail:
+   274→          "En débloquant manuellement un paiement que le système avait bloqué, Admin_IT a neutralisé un contrôle clé — situation parmi les plus dangereuses en audit interne.",
+   275→        severity: "critical",
+   276→      },
+   277→      {
+   278→        label: "Absence de séparation admin IT / métier",
+   279→        detail:
+   280→          "Un administrateur technique ne devrait jamais avoir la capacité d'intervenir sur des transactions financières.",
+   281→        severity: "high",
+   282→      },
+   283→    ],
+   284→    recommendations: [
+   285→      {
+   286→        action: "Coffre-fort de comptes privilégiés (PAM Vault)",
+   287→        detail:
+   288→          "CyberArk, BeyondTrust, HashiCorp Vault. Mots de passe générés à la volée, jamais connus de l'utilisateur.",
+   289→      },
+   290→      {
+   291→        action: "Accès « Just-In-Time » (JIT)",
+   292→        detail:
+   293→          "Élévation de privilèges temporaire et limitée dans le temps, avec justification et approbation.",
+   294→      },
+   295→      {
+   296→        action: "Authentification multifacteur (MFA) obligatoire",
+   297→        detail:
+   298→          "Pour tous les comptes à privilèges, idéalement par clé matérielle FIDO2.",
+   299→      },
+   300→      {
+   301→        action: "Enregistrement de session (session recording)",
+   302→        detail: "Et relecture possible a posteriori.",
+   303→      },
+   304→      {
+   305→        action: "Liste blanche d'IP (allowlist) pour les consoles d'admin",
+   306→        detail: "Interdiction des connexions externes hors VPN d'entreprise.",
+   307→      },
+   308→      {
+   309→        action: "Alertes automatiques sur connexions hors heures",
+   310→        detail: "Et sur toute modification de droits à privilèges.",
+   311→      },
+   312→      {
+   313→        action: "Principe des « 4 yeux » (dual control)",
+   314→        detail:
+   315→          "Toute modification de droits à privilèges doit être approuvée par un second administrateur.",
+   316→      },
+   317→      {
+   318→        action: "Revue trimestrielle des droits privilégiés par le RSSI",
+   319→        detail: "Avec attestation formelle.",
+   320→      },
+   321→      {
+   322→        action: "Séparation stricte admin IT / métier",
+   323→        detail:
+   324→          "Un compte administrateur ne doit pas pouvoir modifier des transactions financières.",
+   325→      },
+   326→    ],
+   327→    framework: "PAM",
+   328→  },
+   329→  {
+   330→    id: 3,
+   331→    code: "C3",
+   332→    title: "Lien avec les normes SOX & le référentiel COSO",
+   333→    icon: "book",
+   334→    severity: "warning",
+   335→    logIds: [1, 2, 3, 4, 6, 7, 8],
+   336→    summary:
+   337→      "Les systèmes d'information génèrent les chiffres des états financiers. Si les contrôles IT sont défaillants, on ne peut pas faire confiance aux données comptables — c'est le principe de l'audit basé sur les risques.",
+   338→    risks: [
+   339→      {
+   340→        label: "SOX Section 302",
+   341→        detail:
+   342→          "La direction doit certifier la fiabilité des états financiers. Les défauts de SoD et de PAM mettent en péril cette certification.",
+   343→        severity: "high",
+   344→      },
+   345→      {
+   346→        label: "SOX Section 404",
+   347→        detail:
+   348→          "L'entreprise doit documenter, tester et certifier l'efficacité de ses contrôles internes sur le reporting financier (ICFR). L'auditeur externe émet une opinion indépendante.",
+   349→        severity: "critical",
+   350→      },
+   351→      {
+   352→        label: "Deficiency vs Material Weakness",
+   353→        detail:
+   354→          "Le contournement manuel d'un contrôle clé (log #8) est une deficiency. S'il est récurrent, il devient une material weakness — exigence de disclosure publique.",
+   355→        severity: "critical",
+   356→      },
+   357→      {
+   358→        label: "COSO — 5 composantes",
+   359→        detail:
+   360→          "Le cadre COSO est le référentiel reconnu par la SEC/PCAOB pour SOX 404. Nos constats touchent les 5 composantes (voir mapping ci-dessous).",
+   361→        severity: "medium",
+   362→      },
+   363→    ],
+   364→    recommendations: [
+   365→      {
+   366→        action: "Intégrer les contrôles IT dans la portée de l'audit SOX annuel",
+   367→        detail: "ITGC + Application Controls.",
+   368→      },
+   369→      {
+   370→        action: "Cartographier les contrôles clés (key controls)",
+   371→        detail: "Sur les cycles financiers significatifs (achats, trésorerie, revenus, clôture).",
+   372→      },
+   373→      {
+   374→        action: "Tester l'efficacité conceptionnelle (design) et opérationnelle (effectiveness)",
+   375→        detail: "De chaque contrôle clé.",
+   376→      },
+   377→      {
+   378→        action: "Documenter formellement les matrices SoD et les revues de droits privilégiés",
+   379→        detail: "Comme preuves d'audit.",
+   380→      },
+   381→      {
+   382→        action: "Mettre en place un monitoring continu (continuous controls monitoring)",
+   383→        detail: "Pour détecter les contournements en temps réel.",
+   384→      },
+   385→    ],
+   386→    framework: "SOX/COSO",
+   387→  },
+   388→];
+   389→
+   390→// ---------------------------------------------------------------------------
+   391→//  MAPPING COSO — 5 composantes
+   392→// ---------------------------------------------------------------------------
+   393→export interface CosoMapping {
+   394→  component: string;
+   395→  description: string;
+   396→  linkToCase: string;
+   397→  status: "broken" | "weak" | "ok";
+   398→}
+   399→
+   400→export const cosoMapping: CosoMapping[] = [
+   401→  {
+   402→    component: "1. Environnement de contrôle",
+   403→    description: "Culture, intégrité, structure organisationnelle.",
+   404→    linkToCase:
+   405→      "La culture ne valorise pas suffisamment la SoD ; un admin peut outrepasser les règles sans sanction.",
+   406→    status: "broken",
+   407→  },
+   408→  {
+   409→    component: "2. Évaluation des risques",
+   410→    description: "Identification et analyse des risques atteignant les objectifs.",
+   411→    linkToCase:
+   412→      "Le risque de fraude fournisseur et le risque de compromission PAM ne sont pas correctement cartographiés.",
+   413→    status: "weak",
+   414→  },
+   415→  {
+   416→    component: "3. Activités de contrôle",
+   417→    description: "Politiques et procédures pour maîtriser les risques.",
+   418→    linkToCase:
+   419→      "Absence de Maker-Checker / SoD matrix + possibilité de contournement manuel = design deficiency.",
+   420→    status: "broken",
+   421→  },
+   422→  {
+   423→    component: "4. Information & communication",
+   424→    description: "Circulation de l'information pertinente en temps voulu.",
+   425→    linkToCase:
+   426→      "Aucune alerte automatique déclenchée lors de la connexion nocturne de Admin_IT à 03:00.",
+   427→    status: "weak",
+   428→  },
+   429→  {
+   430→    component: "5. Surveillance (Monitoring)",
+   431→    description: "Surveillance continue et évaluations ponctuelles des contrôles.",
+   432→    linkToCase:
+   433→      "Les revues de logs et de droits privilégiés ne sont pas opérées en continu.",
+   434→    status: "broken",
+   435→  },
+   436→];
+   437→
+   438→// ---------------------------------------------------------------------------
+   439→//  MATRICE SoD — tâches incompatibles
+   440→// ---------------------------------------------------------------------------
+   441→export interface SodConflict {
+   442→  taskA: string;
+   443→  taskB: string;
+   444→  user: string;
+   445→  present: boolean;
+   446→}
+   447→
+   448→export const sodConflicts: SodConflict[] = [
+   449→  {
+   450→    taskA: "Création fournisseur",
+   451→    taskB: "Saisie facture",
+   452→    user: "M.Dubois",
+   453→    present: true,
+   454→  },
+   455→  {
+   456→    taskA: "Saisie facture",
+   457→    taskB: "Validation paiement",
+   458→    user: "M.Dubois",
+   459→    present: true,
+   460→  },
+   461→  {
+   462→    taskA: "Création fournisseur",
+   463→    taskB: "Modification RIB",
+   464→    user: "M.Dubois",
+   465→    present: true,
+   466→  },
+   467→  {
+   468→    taskA: "Admin IT (paramétrage)",
+   469→    taskB: "Transaction financière",
+   470→    user: "Admin_IT",
+   471→    present: true,
+   472→  },
+   473→];
+   474→
+   475→// ---------------------------------------------------------------------------
+   476→//  MATRICE SoD 2D — rôles × tâches (vue "cartographie d'accès")
+   477→// ---------------------------------------------------------------------------
+   478→// Permet une visualisation en grille : quel utilisateur a quelle tâche,
+   479→// et où sont les conflits (cumuls interdits).
+   480→export type SodTaskKey =
+   481→  | "createVendor"
+   482→  | "editRib"
+   483→  | "enterInvoice"
+   484→  | "approvePayment"
+   485→  | "adminConfig"
+   486→  | "financialTx";
+   487→
+   488→export interface SodMatrixRow {
+   489→  user: string;
+   490→  department: string;
+   491→  tasks: Record<SodTaskKey, boolean>;
+   492→}
+   493→
+   494→export const sodTaskLabels: { key: SodTaskKey; label: string; short: string }[] = [
+   495→  { key: "createVendor", label: "Création fournisseur", short: "Créer Fourn." },
+   496→  { key: "editRib", label: "Modification RIB", short: "Modif RIB" },
+   497→  { key: "enterInvoice", label: "Saisie facture", short: "Saisie Fact." },
+   498→  { key: "approvePayment", label: "Validation paiement", short: "Valider Paiement" },
+   499→  { key: "adminConfig", label: "Admin IT / Paramétrage", short: "Admin IT" },
+   500→  { key: "financialTx", label: "Transaction financière", short: "Tx Financière" },
+   501→];
+   502→
+   503→export const sodMatrixRows: SodMatrixRow[] = [
+   504→  {
+   505→    user: "M.Dubois",
+   506→    department: "Comptabilité Fournisseurs",
+   507→    tasks: {
+   508→      createVendor: true,
+   509→      editRib: true,
+   510→      enterInvoice: true,
+   511→      approvePayment: true,
+   512→      adminConfig: false,
+   513→      financialTx: false,
+   514→    },
+   515→  },
+   516→  {
+   517→    user: "M.Petit",
+   518→    department: "Trésorerie",
+   519→    tasks: {
+   520→      createVendor: false,
+   521→      editRib: false,
+   522→      enterInvoice: false,
+   523→      approvePayment: true,
+   524→      adminConfig: false,
+   525→      financialTx: true,
+   526→    },
+   527→  },
+   528→  {
+   529→    user: "Admin_IT",
+   530→    department: "Direction Informatique",
+   531→    tasks: {
+   532→      createVendor: false,
+   533→      editRib: false,
+   534→      enterInvoice: false,
+   535→      approvePayment: false,
+   536→      adminConfig: true,
+   537→      financialTx: true, // ⚠️ CONFLIT — admin IT ne doit pas toucher aux tx financières
+   538→    },
+   539→  },
+   540→];
+   541→
+   542→// Couples de tâches mutuellement exclusives (conflits SoD)
+   543→export const sodExclusivePairs: [SodTaskKey, SodTaskKey][] = [
+   544→  ["createVendor", "enterInvoice"],
+   545→  ["createVendor", "editRib"],
+   546→  ["enterInvoice", "approvePayment"],
+   547→  ["adminConfig", "financialTx"],
+   548→];
+   549→
+   550→
+   551→// ---------------------------------------------------------------------------
+   552→//  QUIZ D'AUTO-ÉVALUATION
+   553→// ---------------------------------------------------------------------------
+   554→export interface QuizQuestion {
+   555→  id: number;
+   556→  question: string;
+   557→  options: string[];
+   558→  correct: number;
+   559→  explanation: string;
+   560→}
+   561→
+   562→export const quizQuestions: QuizQuestion[] = [
+   563→  {
+   564→    id: 1,
+   565→    question:
+   566→      "En classant les 3 problèmes par gravité d'audit (mineur → critique), quel est le bon ordre ?",
+   567→    options: [
+   568→      "Conflit SoD < Accès PAM < Contournement de contrôle",
+   569→      "Contournement < SoD < PAM",
+   570→      "PAM < SoD < Contournement",
+   571→      "SoD < Contournement < PAM",
+   572→    ],
+   573→    correct: 0,
+   574→    explanation:
+   575→      "Le conflit SoD est grave mais concevable. L'accès PAM suspect est plus grave (risque de piratage). Le contournement manuel d'un contrôle clé est le plus critique car il annule un key control SOX et peut constituer une material weakness.",
+   576→  },
+   577→  {
+   578→    id: 2,
+   579→    question:
+   580→      "Quel test d'audit complémentaire lancer pour confirmer/infirmer la fraude au fournisseur fictif ?",
+   581→    options: [
+   582→      "Analyse de la bande passante réseau",
+   583→      "Rapprochement bancaire + confirmation directe des fournisseurs + analyse du RIB",
+   584→      "Comptage physique des stocks",
+   585→      "Test de performance de l'ERP",
+   586→    ],
+   587→    correct: 1,
+   588→    explanation:
+   589→      "Pour détecter un ghost vendor : (1) rapprochement bancaire pour vérifier les virements sortants, (2) confirmation circulaire des fournisseurs (envoi direct d'un courrier), (3) analyse du RIB pour détecter un compte lié à un employé.",
+   590→  },
+   591→  {
+   592→    id: 3,
+   593→    question:
+   594→      "Pourquoi un auditeur financier s'intéresse-t-il aux contrôles IT (ITGC) ?",
+   595→    options: [
+   596→      "Parce que l'IT coûte cher à l'entreprise",
+   597→      "Parce que les systèmes d'information génèrent les chiffres des états financiers",
+   598→      "Parce que la loi l'oblige à auditer l'informatique",
+   599→      "Parce que l'IT est un service comme un autre",
+   600→    ],
+   601→    correct: 1,
+   602→    explanation:
+   603→      "Sans maîtrise des contrôles IT (accès, changements, exploitation) et applicatifs (SoD, contrôles automatiques), aucune assurance d'audit raisonnable ne peut être émise sur les états financiers. C'est l'approche risk-based audit.",
+   604→  },
+   605→  {
+   606→    id: 4,
+   607→    question:
+   608→      "Quelle est la différence entre une « deficiency » et une « material weakness » en SOX 404 ?",
+   609→    options: [
+   610→      "Une deficiency est un petit bug IT, une material weakness est un problème comptable",
+   611→      "Une deficiency est un défaut de contrôle ; elle devient material weakness si il existe une probabilité raisonnable qu'une erreur matérielle ne soit pas détectée",
+   612→      "Material weakness et deficiency sont synonymes — les deux nécessitent une disclosure publique",
+   613→      "Une deficiency affecte seulement l'audit interne, une material weakness affecte l'audit externe",
+   614→    ],
+   615→    correct: 1,
+   616→    explanation:
+   617→      "En SOX 404, une deficiency est un défaut dans le design ou l'opération d'un contrôle. Elle devient material weakness s'il existe une reasonable possibility qu'un misstatement matériel des états financiers ne soit pas prévenu ou détecté. Les material weaknesses exigent une disclosure publique (item 4A du 10-K). Le contournement du contrôle de paiement (log #8) constitue une deficiency qui, si récurrente, deviendrait material weakness.",
+   618→  },
+   619→  {
+   620→    id: 5,
+   621→    question:
+   622→      "Dans ce cas, quel contrôle ITGC spécifique est défaillant pour le problème PAM (logs #1, #2) ?",
+   623→    options: [
+   624→      "Contrôle de changement (change management) — les modifications de droits ne sont pas documentées/approuvées",
+   625→      "Contrôle d'accès logique — absence de MFA, de session recording et de PAM vault pour les comptes privilégiés",
+   626→      "Contrôle d'exploitation (IT ops) — les sauvegardes ne sont pas testées",
+   627→      "Contrôle de développement — le code de l'ERP a des vulnérabilités",
+   628→    ],
+   629→    correct: 1,
+   630→    explanation:
+   631→      "Le problème PAM touche directement le contrôle d'accès logique (ITGC Access Controls) : pas de MFA sur les comptes admin, pas de coffre-fort de privilèges (PAM Vault), pas de session recording, pas de liste blanche d'IP, pas d'alerte automatique sur les connexions hors heures. Ce sont tous des sous-contrôles ITGC d'accès qui sont défaillants.",
+   632→  },
+   633→  {
+   634→    id: 6,
+   635→    question:
+   636→      "Dans le cas TechFinance, quel contrôle organisationnel spécifique aurait empêché la fraude au fournisseur fictif si il avait été correctement implémenté ?",
+   637→    options: [
+   638→      "Un contrôle de changement (change management) sur les modifications de l'ERP",
+   639→      "Le principe du Maker-Checker (validation par un second collaborateur indépendant) sur la création de fournisseur et le paiement",
+   640→      "Un rapprochement automatique des comptes (auto-reconciliation)",
+   641→      "Un audit physique des stocks",
+   642→    ],
+   643→    correct: 1,
+   644→    explanation:
+   645→      "Le Maker-Checker (ou contrôle des 4 yeux) exige qu'une seconde personne, d'un service différent, valide toute création de fournisseur et tout paiement au-dessus d'un seuil. Sans ce contrôle, M.Dubois a pu créer le fournisseur, saisir la facture et lancer le paiement sans aucune tierce vérification — schéma complet de ghost vendor.",
+   646→  },
+   647→  {
+   648→    id: 7,
+   649→    question:
+   650→      "Quelle approche d'audit aurait détecté le contournement du contrôle de paiement (log #8) en temps réel plutôt que lors d'un test trimestriel ?",
+   651→    options: [
+   652→      "Un test d'audit SoD trimestriel avec un outil de revue des droits",
+   653→      "Le continuous controls monitoring (CCM) — surveillance automatique en temps réel des contournements de contrôles clés",
+   654→      "Une revue annuelle des états financiers par l'auditeur externe",
+   655→      "Un inventaire physique tournant des actifs",
+   656→    ],
+   657→    correct: 1,
+   658→    explanation:
+   659→      "Le CCM (continuous controls monitoring) surveille en temps réel les événements sensibles — comme le contournement d'un contrôle automatique de paiement. Un test trimestriel SoD aurait détecté le conflit de droits, mais pas le contournement du contrôle SOX en temps réel. Le CCM est la modernisation de l'audit interne : de périodique à continu.",
+   660→  },
+   661→];
+   662→

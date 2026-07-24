@@ -12,6 +12,8 @@ import {
   Target,
   AlertTriangle,
   Zap,
+  X,
+  PanelRightOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -186,6 +188,7 @@ export function AuditCommandCenter({
   problemGroups,
 }: AuditCommandCenterProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   // Track scroll position to show the widget past the hero
   useEffect(() => {
@@ -199,7 +202,8 @@ export function AuditCommandCenter({
 
   const accuracyStyle = getAccuracyStyle(accuracy);
   const tier = getAccuracyTier(accuracy);
-  const showWidget = scrolled && !revealed;
+  const showWidget = scrolled && !revealed && !dismissed;
+  const showReopenButton = scrolled && !revealed && dismissed;
 
   // Ring background tint per tier (very subtle)
   const ringGlowBg =
@@ -230,7 +234,7 @@ export function AuditCommandCenter({
               className="fixed right-4 top-1/2 z-40 hidden w-[220px] -translate-y-1/2 sm:block"
             >
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-xl backdrop-blur-md">
-                {/* Header — LIVE badge + title */}
+                {/* Header — LIVE badge + title + dismiss button */}
                 <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-2.5">
                   <div className="flex items-center gap-1.5">
                     <span className="relative flex h-2 w-2">
@@ -241,9 +245,19 @@ export function AuditCommandCenter({
                       Live
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    Command Center
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      Command Center
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDismissed(true)}
+                      aria-label="Masquer le Command Center"
+                      className="flex h-5 w-5 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Main precision display */}
@@ -406,7 +420,15 @@ export function AuditCommandCenter({
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               className="fixed bottom-4 left-4 right-4 z-40 sm:hidden"
             >
-              <div className="rounded-2xl border border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xl backdrop-blur-md">
+              <div className="relative rounded-2xl border border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xl backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => setDismissed(true)}
+                  aria-label="Masquer le Command Center"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-100 hover:text-slate-800"
+                >
+                  <X className="h-3 w-3" />
+                </button>
                 <div className="flex items-center justify-between gap-3">
                   {/* Precision on left */}
                   <div className="flex items-center gap-1.5">
@@ -477,6 +499,24 @@ export function AuditCommandCenter({
               </div>
             </motion.div>
           </>
+        )}
+
+        {/* Reopen button — appears after user dismisses the widget */}
+        {showReopenButton && (
+          <motion.button
+            type="button"
+            key="acc-reopen"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            onClick={() => setDismissed(false)}
+            className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur-md transition-colors hover:bg-white hover:text-slate-900 sm:flex"
+            aria-label="Réouvrir le Command Center"
+          >
+            <PanelRightOpen className="h-4 w-4 text-emerald-600" />
+            Command Center
+          </motion.button>
         )}
       </AnimatePresence>
     </div>

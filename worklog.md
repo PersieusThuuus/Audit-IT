@@ -851,3 +851,164 @@ Unresolved / Next steps (for next cron round):
 - Audio narration of auditor's analysis for accessibility.
 - Dark mode toggle (next-themes integration).
 - Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+
+---
+Task ID: 5-b
+Agent: keyboard-shortcuts-help-creator
+Task: Create KeyboardShortcutsHelp component (polished modal showing all keyboard shortcuts).
+
+Work Log:
+- Read /home/z/my-project/worklog.md (first 50 + last ~150 lines) to learn the project's visual language: emerald/amber/rose/fuchsia/slate palette, strict NO indigo/NO blue rule, shadcn/ui Dialog+Badge, cn() from @/lib/utils, "use client" directive, strict TypeScript with no `any`.
+- Read src/components/ui/dialog.tsx, badge.tsx, button.tsx and lib/utils.ts to confirm exact APIs (Dialog/DialogContent/DialogHeader/DialogTitle/DialogDescription/DialogFooter/DialogTrigger exports, Badge variant props, Button variant/size props, cn helper).
+- Inspected src/components/audit/scroll-utils.tsx and listed existing audit components to match established import style ("use client"; named exports; lucide-react icons).
+- Confirmed page.tsx already owns the keydown handlers for keys 1–0 and Escape, so the new component intentionally registers ONLY a `?` (Shift+/) listener — no duplicate handlers.
+- Confirmed logs-table.tsx has a search <Input>, so the `?` listener guards against firing when focus is inside INPUT/TEXTAREA/SELECT/contentEditable (so typing `?` in the search box won't open the dialog).
+- Created src/components/audit/keyboard-shortcuts-help.tsx with:
+  - "use client" directive, named export `KeyboardShortcutsHelp`, exported interface `KeyboardShortcutsHelpProps { revealed: boolean }`.
+  - Internal `useState<boolean>` for dialog open state, controlled `<Dialog open onOpenChange>`.
+  - useEffect registers a single window "keydown" listener for the `?` key (ignores Ctrl/Meta/Alt and form-field focus). Calls preventDefault + setOpen(true). Only opens (does not toggle) to match spec wording "opens the dialog from anywhere".
+  - SHORTCUTS constant array (8 entries) typed via `readonly ShortcutEntry[]` with `as const`: keys/action/availability. Availability = "before-reveal" | "after-reveal" | "always".
+  - isShortcutDisabled helper: before-reveal → disabled when revealed; after-reveal → disabled when NOT revealed; always → never disabled.
+  - Trigger button: `<DialogTrigger asChild><Button variant="ghost" size="sm">` rendered only when `!revealed`. Positioned `fixed bottom-4 left-4 z-30`, hidden on mobile via `hidden ... sm:flex`, includes `no-print` class. Contains Keyboard icon (emerald-600), "Raccourcis" label, and a small `<kbd>?</kbd>` hint. aria-label + aria-keyshortcuts="?".
+  - DialogContent: `max-w-[calc(100%-2rem)] sm:max-w-md` (overriding the default sm:max-w-lg via twMerge). aria-describedby pointing to the description id.
+  - DialogHeader: title row with emerald-50 rounded icon swatch + Keyboard icon + "Raccourcis clavier". Description: "Accélère ton investigation avec ces raccourcis."
+  - Body: `<ul role="list">` with `divide-y divide-slate-100` separators. Each row: `<kbd>` styled exactly per spec (`rounded-md border border-slate-300 bg-slate-50 px-2 py-1 font-mono text-sm shadow-sm text-slate-700`, plus `min-w-[2.5rem]` for alignment), action text in `text-sm text-slate-700`, and when disabled the row gets `opacity-50` and an "Indisponible" Badge (outline variant, slate-100 bg, slate-500 text, uppercase tracking).
+  - Footer: two small notes — primary "Astuce : garde cette fenêtre ouverte pendant que tu parcours les logs." (Lightbulb icon amber-500) and a secondary line "Tous les raccourcis ont aussi un bouton équivalent à la souris." (MousePointerClick icon slate-400). Footer uses `sm:justify-start` for left alignment.
+  - Color discipline: only emerald/amber/slate used. NO indigo, NO blue anywhere.
+  - Strict TypeScript: no `any`, explicit types for Availability, ShortcutEntry; `as const` on SHORTCUTS; `target as HTMLElement | null` cast.
+- Ran `bun run lint` — passed clean (0 errors, 0 warnings).
+- Tailed /home/z/my-project/dev.log (last 30 lines) — all "✓ Compiled in Xms" and "GET / 200" entries, no errors, no warnings. Server stable.
+- Verified the file is self-contained: no edits to page.tsx, audit-data.ts, or any other existing file. The main agent will import `KeyboardShortcutsHelp` and place it once near the page root.
+
+Stage Summary:
+- File created: src/components/audit/keyboard-shortcuts-help.tsx (~190 lines)
+- Component is self-contained, NOT wired into page.tsx (main agent will integrate)
+- Lint: pass
+- Key APIs exported: KeyboardShortcutsHelp (named export), KeyboardShortcutsHelpProps (interface)
+- Behavior: `?` key opens dialog from anywhere (skips when typing in form fields); Escape closes (Radix default); trigger button hidden after reveal and on mobile; no-print wrapper class on trigger.
+
+---
+Task ID: 5-c
+Agent: audit-report-print-creator
+Task: Create AuditReportPrint component (printable audit memo appearing after quiz submission).
+
+Work Log:
+- Read /home/z/my-project/worklog.md (first 50 lines + last 160 lines) to learn the project's visual language (emerald/amber/rose/fuchsia/slate palette; NO indigo/blue; shadcn/ui Badge/Card; `cn` from @/lib/utils; Framer Motion whileInView bug — use `initial`+`animate` for conditionally-mounted components).
+- Read /home/z/my-project/src/lib/audit-data.ts to confirm the `Constat` interface (id, code, title, icon, severity, logIds, summary, framework, fraudType) and the 3 constats (C1=SoD critical, C2=PAM critical, C3=SOX/COSO warning). Mapped them to P1/P2/P3 problem-group codes used elsewhere in the project (investigation-panel.tsx, hint-system.tsx): P1=SoD amber, P2=PAM rose, P3=SOX/COSO fuchsia.
+- Read /home/z/my-project/src/app/globals.css print stylesheet (`.no-print`, `button`, `.fixed`, `input`, `[role="switch"]` all hidden when printing; `box-shadow` and `background-image` stripped). Confirmed the print button (rendered as a `<Button>`) will be auto-hidden during printing; added explicit `no-print` wrapper for safety.
+- Read existing components (audit-analysis.tsx severity config, investigation-panel.tsx problem-group codes, auditor-verdict.tsx prop pattern, ui/badge.tsx variant API) to match conventions.
+- Created `src/components/audit/audit-report-print.tsx` (~753 lines) with:
+  - "use client" directive; named export `AuditReportPrint`; exported `AuditReportPrintProps` interface exactly matching the spec.
+  - Visibility rule: returns `null` if `!revealed || !quizSubmitted`.
+  - Framer Motion `motion.section` with `initial={{opacity:0, y:16}} animate={{opacity:1, y:0}}` (NOT whileInView) per the documented bug fix.
+  - 8 sections all in French: (1) Letterhead with metadata memo table, (2) Synthèse exécutive with dynamic performance paragraph, (3) Métriques de détection 3-col stat grid (Target/AlertTriangle/XCircle icons), (4) Conditions d'audit 3-col stat grid (Clock/Gauge/Lightbulb), (5) Constats d'audit list mapping the 3 constats with P1/P2/P3 + severity badges + 1-line summary + framework/log ids, (6) Référentiel de contrôle (SOX 302 + SOX 404 cards + COSO 5 composantes list), (7) Auto-évaluation (quiz score + mention badge with Maître du quiz / Bien maîtrisé / À consolider tiers), (8) Signature block (junior + senior signature lines + date).
+  - Visual design: white background, p-8/p-10 padding, border-2 border-slate-200, shadow-xl, max-w-4xl mx-auto. Subtle "AUDIT REPORT" watermark (text-slate-100/70, font-black, rotated 30deg, absolute centered, pointer-events-none, select-none). Font-serif on the title and all section headings. Color accents: amber (P1), rose (P2), fuchsia (P3), emerald (success metrics + SOX/COSO check icons), slate (neutral). NO indigo, NO blue.
+  - "Imprimer ce rapport" print button (Printer icon) at the top, wrapped in `no-print` div, calls `window.print()` with `typeof window !== "undefined"` guard.
+  - Date formatted via `new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' })`. Elapsed seconds formatted as mm:ss via local `formatDuration` helper.
+  - Strict TypeScript throughout, no `any` types. Helper sub-components: MetaRow (memo table row), SectionTitle (numbered section header with serif font), StatCard (icon + label + value + hint with emerald/rose/slate themes). Const-object color maps use `as const` to prevent Tailwind purge issues (mirrors project convention).
+  - Accessibility: `aria-labelledby`/`aria-label` on the section, `aria-hidden="true"` on all decorative icons, semantic `<header>/<section>/<ul>/<footer>` elements, `<dl>/<dt>/<dd>` for the metadata table.
+- Ran `cd /home/z/my-project && bun run lint` — passed clean (0 errors, 0 warnings).
+- Verified dev server log tail: "✓ Compiled in 260ms" / "✓ Compiled in 222ms" with no errors after file creation.
+
+Stage Summary:
+- File created: src/components/audit/audit-report-print.tsx (~753 lines)
+- Component is self-contained, NOT wired into page.tsx (main agent will integrate)
+- Lint: pass
+- Key APIs exported: AuditReportPrint (named export), AuditReportPrintProps (interface)
+
+---
+Task ID: 5-a
+Agent: evidence-chain-graph-creator
+Task: Create EvidenceChainGraph component showing causal graph of flagged logs.
+
+Work Log:
+- Read /home/z/my-project/worklog.md (project status, visual language: emerald/amber/rose/fuchsia/slate palette, NO indigo/blue, Framer Motion with `initial`/`animate` instead of `whileInView` due to known bug on conditionally-rendered components).
+- Read /home/z/my-project/src/components/audit/fraud-timeline.tsx and comparison-heatmap.tsx to match Badge styling, color config pattern (explicit Tailwind classes for JIT), and section structure (motion.section with gradient bg + max-w-7xl container).
+- Read /home/z/my-project/src/components/audit/comparison-heatmap.tsx (first 80 lines) to confirm import paths: `Badge` from `@/components/ui/badge`, `cn` from `@/lib/utils`, `motion` from `framer-motion`, icons from `lucide-react`.
+- Verified dev.log shows clean compile state before starting.
+- Designed the EvidenceChainGraph as a 3-phase causal graph (P2 → P1 → P3) with 7 log nodes and 6 directed edges (PERMET / MÈNE À / DÉCLENCHE).
+- Implemented dual layout: desktop (md+) uses CSS Grid `grid-cols-[1fr_auto_1.2fr_auto_1fr]` with 3 phase columns + 2 inter-phase arrow columns; mobile uses a single vertical stack of all 7 nodes.
+- Created sub-components: NodeCard (log ID badge, time, user, action, phase badge), DownArrow (vertical arrow with edge label, used within phases and on mobile), RightArrow (horizontal arrow with edge label, used between phases on desktop), PhaseHeader (phase label + time range).
+- Staggered entrance via `initial`+`animate` props with `delay: NODE_GLOBAL_INDEX[id] * 0.08` (NOT whileInView per the documented Framer Motion bug). Stable global indices precomputed at module load.
+- Edge color coding: PERMET=amber, MÈNE À=slate, DÉCLENCHE=rose — each with matching text/bg/border/arrow classes.
+- Phase color coding: P2=rose, P1=amber, P3=fuchsia — each with accentBorder, headerBg, headerText, dot, ring classes.
+- Pedagogical closing note (slate-50 card): Lightbulb icon + explanation of how auditors reconstruct causal chains using horodatages + identifiants utilisateur + adresses IP, with rose callout "Sans le log #1 (intrusion initiale à 03:00), toute la chaîne n'aurait pas été possible."
+- Accessibility: section aria-labelledby pointing to h2, aria-hidden on all decorative arrows/icons, semantic HTML (section/h2).
+- Returns null when `revealed === false`. All text in French.
+- Ran `bun run lint` → 0 errors, 0 warnings.
+- Checked dev.log → clean recompile (220ms) with no errors.
+
+Stage Summary:
+- File created: src/components/audit/evidence-chain-graph.tsx (~425 lines)
+- Component is self-contained, NOT wired into page.tsx (main agent will integrate)
+- Lint: pass
+- Key APIs exported: EvidenceChainGraph (named export), EvidenceChainGraphProps (interface)
+
+---
+Task ID: 7
+Agent: web-dev-reviewer (cron round 7)
+Task: QA via agent-browser + VLM, add 3 new feature components (Evidence Chain Graph, Keyboard Shortcuts Help, Printable Audit Report) and improve styling (soften SoD matrix, separate constats sections, soften hero accent, add Command Center dismiss button, expand keyboard shortcuts to single-letter keys).
+
+Work Log:
+- Read worklog from Round 6 (stable, 23 components, 13 sections after reveal, 9/10 VLM polish).
+- QA testing with agent-browser on initial state: confirmed no console errors, no hydration issues. Page body height ~4127px on fresh state, ~16751px after reveal.
+- Cleared localStorage to test fresh state, then ran through full flag/reveal/quiz flow.
+- Ran VLM (glm-5v-turbo) on hero, mid-section, and verdict screenshots:
+  * Hero: 8/10 — bright cyan was slightly jarring vs dark navy background.
+  * Mid-section (constats): 8/10 — SYNTHÈSE vs RECOMMANDATIONS lack distinct visual separation.
+  * Verdict area (SoD matrix): 7/10 — red X marks too aggressive, "caution tape" aesthetic.
+
+Identified 3 high-value new features + 4 styling polish targets for this round.
+
+A. Styling improvements (mandatory)
+- A1. framework-section.tsx — softened SoD matrix conflict cells from `bg-rose-500 text-white shadow-rose-300` to `bg-rose-100 text-rose-600 ring-1 ring-inset ring-rose-200 hover:bg-rose-200`. Added `hover:scale-110 transition-all duration-200` for subtle micro-interaction. OK cells got matching `ring-1 ring-inset ring-emerald-200/60` for visual consistency. Legend swatch updated to match. VLM rated the new SoD matrix **9/10** (up from 7/10): "soft pink background with slightly darker red icon creates gentle warning aesthetic that is professional and non-aggressive."
+- A2. audit-analysis.tsx — better visual separation between SYNTHÈSE & risques (left) and Recommandations (right) columns. Added `lg:border-r lg:border-slate-200/80 lg:pr-8` vertical divider on desktop. Section headers now wrapped in tinted background pills: `bg-slate-100/70` for synthèse, `bg-emerald-100/60` for recommandations. Increased column gap (`lg:gap-8`). Recommendation list items got `hover:shadow-sm` and shadow-sm on numbered circles. VLM rated constats **8/10**: "two sections are visually well-separated…color coding (red/pink for risks, green for recommendations) creates immediate semantic distinction."
+- A3. audit-header.tsx — softened the hero accent. Title gradient changed from `from-emerald-200 via-teal-200 to-emerald-100` to `from-emerald-100 via-teal-100 to-emerald-50` with `drop-shadow-[0_0_18px_rgba(16,185,129,0.15)]` glow. Anomaly counter `text-emerald-300` → `text-emerald-200`. Progress bar gradient `from-emerald-400 to-teal-300` → `from-emerald-300 to-teal-200`. Accent line opacity 0.6 → 0.7. Description margin `mt-4` → `mt-5`. VLM rated new hero **9/10** (up from 8/10): "softer mint color is a significant improvement…much more sophisticated and professional, perfectly suiting the audit training context."
+- A4. audit-command-center.tsx — added dismiss button (X icon) on both desktop widget header and mobile bar. When dismissed, a small floating "Command Center" pill button with `PanelRightOpen` icon appears at the same location to reopen. `dismissed` state is component-local (resets on page reload). VLM noted the dismiss feature improves UX when the widget would otherwise obscure content.
+
+B. New features (mandatory)
+- B1. NEW component evidence-chain-graph.tsx (by subagent Task 5-a, ~425 lines): visualizes the 7 expected anomaly logs as a directed causal graph. 3 phases (P2 PAM rose / P1 SoD amber / P3 Override fuchsia) connected by 6 edges labeled PERMET (amber), MÈNE À (slate), DÉCLENCHE (rose). Desktop: CSS Grid `grid-cols-[1fr_auto_1.2fr_auto_1fr]` with 3 phase columns + 2 arrow columns. Mobile: vertical stack. Each node shows log ID + phase badge + time + user + action. Closing pedagogical note with Lightbulb icon. VLM rated **8/10**: "left-to-right progression with labeled arrows clearly establishes the audit narrative…clean typography, ample whitespace, structured log card design."
+- B2. NEW component keyboard-shortcuts-help.tsx (by subagent Task 5-b, ~190 lines): polished Dialog triggered by `?` key or floating button (bottom-left, desktop only, hidden after reveal). 8-row shortcuts table with `<kbd>`-styled keys (rounded-md border bg-slate-50 px-2 py-1 font-mono shadow-sm). Disabled shortcuts marked with "Indisponible" badge + opacity-50. Footer tip "Astuce: garde cette fenêtre ouverte pendant que tu parcours les logs." VLM rated **8/10**: "highly professional…glassmorphism card style, kbd elements styled exceptionally well…3D effect with subtle borders and shadows that mimic physical keys."
+- B3. NEW component audit-report-print.tsx (by subagent Task 5-c, ~753 lines): printable audit memo appearing only after `revealed && quizSubmitted`. 8 sections: Letterhead (CABINET D'AUDIT INTERNE / RAPPORT D'AUDIT — TECHFINANCE CORP / metadata table), Synthèse exécutive, Métriques de détection, Conditions d'audit, Constats d'audit, Référentiel de contrôle (SOX 302/404 + COSO 5), Auto-évaluation with mention badge, Signatures. Watermark "AUDIT REPORT" rotated 30deg. Serif font for title. "Imprimer ce rapport" button (no-print) calls window.print(). VLM rated **8.5/10**: "excellent foundation for a training tool…clean serif font, ample whitespace, immediate official document feel."
+- B4. Expanded keyboard shortcuts in page.tsx: added `R` (reveal), `T` (timed mode), `I` (hint), `E` (export JSON), `P` (print). Added `isTyping` guard (skip when focused in INPUT/TEXTAREA/SELECT/contentEditable) and `ctrlKey/metaKey/altKey` guard (don't break native Ctrl+R, Cmd+P). Moved the useEffect to be declared AFTER all callbacks it references (toggleReveal, toggleTimedMode, handleUseHint, handleExport) to avoid TDZ errors. Verified: pressed keys 1,2,3,4,6,7,8 → all 7 expected flagged successfully via keyboard alone.
+- B5. Wired EvidenceChainGraph into page.tsx between RiskFlowDiagram and FraudTimeline, with a new SectionDivider variant="amber" label="Traçabilité".
+- B6. Wired AuditReportPrint into page.tsx after AuditorVerdict, conditional on `revealed && quizSubmitted`.
+- B7. Wired KeyboardShortcutsHelp into page.tsx (no-print wrapper) at the bottom of the root div.
+
+Verification Results (agent-browser + VLM):
+- ✅ Lint clean (`bun run lint` → 0 errors, 0 warnings).
+- ✅ Dev server stable (200 responses, no runtime errors).
+- ✅ No console errors / no hydration issues after all changes.
+- ✅ All 7 expected anomalies flagged successfully via keyboard shortcuts (1,2,3,4,6,7,8).
+- ✅ R key reveals the analysis (verified via localStorage.revealed = true).
+- ✅ Reveal button works, shows all 14 sections including new EvidenceChainGraph.
+- ✅ Quiz: 7 questions answerable, submit validates, shows 7/7.
+- ✅ AuditorVerdict appears after quiz submit.
+- ✅ AuditReportPrint appears after quiz submit with letterhead, metadata, metrics, constats, référentiel, signatures.
+- ✅ Keyboard shortcuts help: `?` key and floating button both open the dialog. 8 rows visible. Escape closes.
+- ✅ Command Center dismiss: X button hides widget, "Command Center" reopen pill appears, clicking it restores widget.
+- ✅ Hero VLM rating: **9/10** (up from 8/10) — softer mint color is "much more sophisticated and professional."
+- ✅ SoD matrix VLM rating: **9/10** (up from 7/10) — red X marks now "appropriately subtle while remaining clearly identifiable."
+- ✅ Constats card VLM rating: **8/10** — "two sections are visually well-separated…color coding creates immediate semantic distinction."
+- ✅ Evidence Chain Graph VLM rating: **8/10** — "left-to-right progression with labeled arrows clearly establishes the audit narrative."
+- ✅ Keyboard Shortcuts Help VLM rating: **8/10** — "highly professional…kbd elements styled exceptionally well."
+- ✅ Audit Report Print VLM rating: **8.5/10** — "excellent foundation for a training tool…official document feel."
+- ✅ Mobile (390x844) responsive.
+
+Stage Summary:
+- Files created: evidence-chain-graph.tsx (~425 lines, by subagent 5-a), keyboard-shortcuts-help.tsx (~190 lines, by subagent 5-b), audit-report-print.tsx (~753 lines, by subagent 5-c).
+- Files modified: framework-section.tsx (softened SoD matrix cells + hover micro-interactions), audit-analysis.tsx (vertical divider + tinted section header pills + improved recommendation cards), audit-header.tsx (softer mint accent + drop-shadow glow on title), audit-command-center.tsx (dismiss button + reopen pill button), page.tsx (3 new component imports + render integration + new SectionDivider + expanded keyboard shortcuts R/T/I/E/P + isTyping/modifier guards + useEffect relocation).
+- App now has 27 components (up from 23), 14 distinct sections after reveal (up from 13).
+- All previous functionality preserved; no regressions detected.
+- Hero rating improved 8→9, SoD matrix improved 7→9, constats card held at 8 (with improved separation), 3 new components rated 8-8.5/10 by VLM.
+
+Unresolved / Next steps (for next cron round):
+- Audit Report Print: hide floating UI elements (notebook button, back-to-top, audit-command-center) in print view via `print:hidden` for cleaner printed output.
+- Audit Report Print: the "2026" date is the sandbox system date — for production use, this would be the actual report generation date.
+- PDF export using the pdf skill (ReportLab) — currently JSON + print stylesheet + printable HTML report.
+- Additional audit scenarios (inventory cycle, revenue cycle, closing entries) as a selectable case library.
+- Internationalization (EN/FR toggle) — content is currently FR-only.
+- Backend API + Prisma leaderboard for class scores.
+- Audio narration of auditor's analysis for accessibility (TTS player component exists but only on constats).
+- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+- Dark mode toggle (next-themes integration) — requires refactoring all 27 components to use semantic colors or dark: prefixes.

@@ -123,7 +123,7 @@ export function FrameworkSection({
                 <span className="text-slate-600">Détenu — OK</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="flex h-4 w-4 items-center justify-center rounded bg-rose-500 text-white">
+                <span className="flex h-4 w-4 items-center justify-center rounded bg-rose-100 text-rose-600 ring-1 ring-inset ring-rose-200">
                   <X className="h-3 w-3" />
                 </span>
                 <span className="text-slate-600">Conflit SoD</span>
@@ -184,10 +184,10 @@ export function FrameworkSection({
                             {held ? (
                               <span
                                 className={cn(
-                                  "flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold transition-colors",
+                                  "flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold transition-all duration-200 hover:scale-110",
                                   isConflict
-                                    ? "bg-rose-500 text-white shadow-sm shadow-rose-300"
-                                    : "bg-emerald-100 text-emerald-700"
+                                    ? "bg-rose-100 text-rose-600 ring-1 ring-inset ring-rose-200 hover:bg-rose-200"
+                                    : "bg-emerald-100 text-emerald-700 ring-1 ring-inset ring-emerald-200/60 hover:bg-emerald-200"
                                 )}
                                 title={
                                   isConflict

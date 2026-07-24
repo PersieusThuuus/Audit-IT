@@ -36,6 +36,9 @@ import { AuditorNotebook } from "@/components/audit/auditor-notebook";
 import { AuditCommandCenter } from "@/components/audit/audit-command-center";
 import { AuditorVerdict } from "@/components/audit/auditor-verdict";
 import { SectionDivider } from "@/components/audit/section-divider";
+import { EvidenceChainGraph } from "@/components/audit/evidence-chain-graph";
+import { KeyboardShortcutsHelp } from "@/components/audit/keyboard-shortcuts-help";
+import { AuditReportPrint } from "@/components/audit/audit-report-print";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -179,30 +182,6 @@ export default function Home() {
     setDetailOpen(false);
     setDetailLogId(null);
   }, []);
-
-  // ── Keyboard shortcuts ───────────────────────────────────────────────
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Keys 1–0 toggle flag for log IDs 1–10
-      if (!revealed && !detailOpen) {
-        const keyMap: Record<string, number> = {
-          "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
-          "6": 6, "7": 7, "8": 8, "9": 9, "0": 10,
-        };
-        const id = keyMap[e.key];
-        if (id !== undefined) {
-          e.preventDefault();
-          toggleFlag(id);
-        }
-      }
-      // Escape closes detail dialog
-      if (e.key === "Escape" && detailOpen) {
-        closeDetail();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [revealed, detailOpen, toggleFlag, closeDetail]);
 
   const toggleReveal = useCallback(() => {
     setRevealed((v) => {
@@ -401,6 +380,64 @@ export default function Home() {
     setQuizSubmitted(false);
   }, []);
 
+  // ── Keyboard shortcuts ───────────────────────────────────────────────
+  // Must be declared after all the callbacks it references (toggleReveal,
+  // toggleTimedMode, handleUseHint, handleExport).
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Skip if user is typing in an input/textarea/select/contentEditable
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (isTyping) return;
+      // Skip if a modifier is held (so Ctrl+R, Cmd+P still work natively)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Keys 1–0 toggle flag for log IDs 1–10
+      if (!revealed && !detailOpen) {
+        const keyMap: Record<string, number> = {
+          "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
+          "6": 6, "7": 7, "8": 8, "9": 9, "0": 10,
+        };
+        const id = keyMap[e.key];
+        if (id !== undefined) {
+          e.preventDefault();
+          toggleFlag(id);
+          return;
+        }
+      }
+      // Escape closes detail dialog
+      if (e.key === "Escape" && detailOpen) {
+        closeDetail();
+        return;
+      }
+      // Single-letter shortcuts (uppercase too)
+      const k = e.key.toLowerCase();
+      if (k === "r" && !revealed) {
+        e.preventDefault();
+        toggleReveal();
+      } else if (k === "t" && !revealed) {
+        e.preventDefault();
+        toggleTimedMode();
+      } else if (k === "i" && !revealed) {
+        e.preventDefault();
+        handleUseHint();
+      } else if (k === "e") {
+        e.preventDefault();
+        handleExport();
+      } else if (k === "p" && revealed) {
+        e.preventDefault();
+        window.print();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [revealed, detailOpen, toggleFlag, closeDetail, toggleReveal, toggleTimedMode, handleUseHint, handleExport]);
+
   const detailLog = detailLogId
     ? erpLogs.find((l) => l.id === detailLogId)
     : null;
@@ -492,6 +529,10 @@ export default function Home() {
 
         <RiskFlowDiagram revealed={revealed} />
 
+        {revealed && <SectionDivider variant="amber" label="Traçabilité" />}
+
+        <EvidenceChainGraph revealed={revealed} />
+
         {revealed && <SectionDivider variant="fuchsia" label="Chronologie" />}
 
         <FraudTimeline revealed={revealed} />
@@ -563,6 +604,28 @@ export default function Home() {
             ).length}
             quizTotal={quizQuestions.length}
             onReset={handleResetRequest}
+          />
+        )}
+
+        {/* Printable audit report — appears only after reveal + quiz submitted */}
+        {revealed && quizSubmitted && (
+          <AuditReportPrint
+            revealed={revealed}
+            quizSubmitted={quizSubmitted}
+            flaggedIds={flaggedIds}
+            correctFlags={correctFlags}
+            falsePositives={falsePositives}
+            missed={TOTAL_FINDINGS - correctFlags}
+            accuracy={accuracy}
+            hintPenalty={hintPenalty}
+            hintsUsed={hintsUsed}
+            timedMode={timedMode}
+            elapsedSeconds={elapsedSeconds}
+            quizCorrectCount={quizQuestions.filter(
+              (q) => quizAnswers[q.id] === q.correct,
+            ).length}
+            quizTotal={quizQuestions.length}
+            difficultyMode={difficultyMode}
           />
         )}
       </main>
@@ -640,6 +703,11 @@ export default function Home() {
         correctFlags={correctFlags}
         totalExpected={TOTAL_FINDINGS}
       />
+
+      {/* Keyboard shortcuts help — floating button + dialog (? key) */}
+      <div className="no-print">
+        <KeyboardShortcutsHelp revealed={revealed} />
+      </div>
     </div>
   );
 }

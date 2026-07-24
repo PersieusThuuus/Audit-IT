@@ -112,18 +112,18 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
 
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Dossier d&apos;audit{" "}
-              <span className="bg-gradient-to-r from-emerald-200 via-teal-200 to-emerald-100 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-emerald-100 via-teal-100 to-emerald-50 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(16,185,129,0.15)]">
                 TechFinance Corp
               </span>
             </h1>
-            <p className="mt-4 text-base text-slate-200 sm:text-lg">
+            <p className="mt-5 text-base text-slate-200 sm:text-lg">
               Simulation d&apos;audit des contrôles internes IT — examine le journal
               d&apos;activité ERP, identifie les anomalies, puis découvre l&apos;analyse
               de l&apos;auditeur senior.
             </p>
             {/* Animated gradient accent line */}
             <motion.div
-              className="mt-6 h-0.5 w-full max-w-xs rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 opacity-60"
+              className="mt-6 h-0.5 w-full max-w-xs rounded-full bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-300 opacity-70"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 1.2, delay: 0.4 }}
@@ -143,13 +143,13 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
                 <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   Anomalies signalées
                 </p>
-                <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-300">
+                <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-200">
                   {flaggedCount.toString().padStart(2, "0")}{" "}
                   <span className="text-base text-slate-500">/ {totalFindings}</span>
                 </p>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200"
                     initial={{ width: 0 }}
                     animate={{ width: `${pct}%` }}
                     transition={{ duration: 0.5 }}
