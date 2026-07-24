@@ -1,0 +1,342 @@
+     1→# Worklog — Audit Lab (TechFinance Corp Simulation)
+     2→
+     3→## Project Status
+     4→
+     5→**Status:** ✅ Functional & verified via agent-browser
+     6→**Last update:** Initial build complete
+     7→
+     8→The project is a single-page interactive audit simulation (pedagogical tool for financial audit students). Built with Next.js 16 + TypeScript + Tailwind 4 + shadcn/ui + Framer Motion.
+     9→
+    10→## What was built
+    11→
+    12→A complete interactive "Audit Lab" where the user plays the role of a junior IT/financial auditor examining the ERP activity logs of TechFinance Corp (15 Oct 2023). The simulation embeds 3 hidden problems (SoD conflict, suspicious PAM access, control override) that the student must detect by flagging log rows, before revealing the senior auditor's full analysis.
+    13→
+    14→### Files created
+    15→- `src/lib/audit-data.ts` — All simulation data (10 ERP logs, 3 constats, COSO mapping, SoD matrix, 3 quiz questions)
+    16→- `src/components/audit/audit-header.tsx` — Hero header with mission context + live progress indicator
+    17→- `src/components/audit/mission-briefing.tsx` — 3-step briefing card for the student
+    18→- `src/components/audit/logs-table.tsx` — Interactive ERP log table (click to flag, search/filter, severity color-coding, after-hours & suspicious-IP indicators)
+    19→- `src/components/audit/investigation-panel.tsx` — Dashboard showing detected/missed/false-positive counts + reveal button
+    20→- `src/components/audit/audit-analysis.tsx` — 3 detailed constats (SoD, PAM, SOX/COSO) with risks & recommendations
+    21→- `src/components/audit/framework-section.tsx` — SoD incompatibility matrix + COSO 5-component mapping + SOX 302/404 box
+    22→- `src/components/audit/self-evaluation.tsx` — 3-question quiz with scoring & explanations
+    23→- `src/components/audit/audit-footer.tsx` — Sticky footer with references
+    24→- `src/app/page.tsx` — Composition with shared state (flaggedIds, revealed)
+    25→- `src/app/layout.tsx` — Updated metadata (title/description)
+    26→
+    27→## Verification Results (agent-browser)
+    28→
+    29→End-to-end browser testing completed successfully:
+    30→- ✅ Page renders without console errors or hydration issues
+    31→- ✅ All 10 log rows display and are clickable
+    32→- ✅ Flagging logs updates the investigation dashboard (detected/missed/false-positive counts)
+    33→- ✅ "Révéler l'analyse" button reveals all 3 constats with risks & recommendations
+    34→- ✅ After reveal: SoD/PAM/Override badges appear on flagged log rows
+    35→- ✅ SoD matrix + COSO mapping sections render
+    36→- ✅ Quiz: 3 questions answerable, submit validates, shows score (3/3) + explanations + "Recommencer"
+    37→- ✅ Mobile responsive (390x844 viewport tested — 483KB full screenshot)
+    38→- ✅ Desktop responsive (1280x800)
+    39→- ✅ Lint passes clean (no errors/warnings)
+    40→- ✅ Dev server stable (200 responses, no runtime errors)
+    41→
+    42→## Design Decisions
+    43→- **Color palette**: slate-900/emerald-300 hero, amber (warnings), rose (critical), purple (COSO framework). Deliberately avoided indigo/blue per UI rules.
+    44→- **Pedagogical flow**: Observe → Flag → Reveal → Learn → Self-evaluate. The student must investigate BEFORE reading the answer.
+    45→- **3 hidden problems** mapped to 7 expected log flags:
+    46→  - P1 (SoD): logs #3, #4, #6
+    47→  - P2 (PAM): logs #1, #2
+    48→  - P3 (Override): logs #7, #8
+    49→- **Sticky footer** implemented via `mt-auto` on footer inside a `min-h-screen flex flex-col` wrapper.
+    50→
+    51→## Unresolved / Next steps (recommended for cron reviewer)
+    52→
+    53→The current build is feature-complete and stable. Potential enhancements a future cron round could tackle:
+    54→- Add a "print audit report" / PDF export of the revealed analysis
+    55→- Add more scenarios (inventory cycle, revenue cycle, closing entries) as selectable cases
+    56→- Persist student progress (flags + quiz score) in localStorage or via Prisma
+    57→- Add a timed mode (audit under time pressure)
+    58→- Add a comparison view "your flags vs auditor's expected flags" with a heatmap
+    59→- Add internationalization (EN/FR toggle)
+    60→- Add a backend API route to store anonymized student scores for a class leaderboard
+    61→
+    62→---
+    63→Task ID: 2
+    64→Agent: web-dev-reviewer (cron round 2)
+    65→Task: QA the existing app via agent-browser + VLM, fix any visual/UX issues, and add new features per mandatory requirements (styling details + functionality).
+    66→
+    67→Work Log:
+    68→- Read previous worklog to understand Round 1 state (functional, stable).
+    69→- Opened the app in agent-browser; confirmed no console errors / no hydration issues.
+    70→- Took full-page + hero screenshots and ran VLM (glm-5v-turbo) analysis on both the hero and the revealed-analysis state.
+    71→- VLM identified concrete visual issues: neon title color, noisy grid, jarring card backgrounds, dense recommendations text, plain-text SoD matrix, disconnected dashboard cards.
+    72→- Reviewed the recommended next steps from Round 1 worklog (PDF export, scenarios, persistence, timed mode, comparison view, i18n, leaderboard).
+    73→
+    74→Implemented Round 2 changes:
+    75→
+    76→A. Styling improvements (mandatory)
+    77→- A1. Refactored audit-header.tsx: replaced neon emerald-300 with softer emerald-200/teal-200 gradient text; reduced grid opacity (0.07 → 0.04) and added radial mask for a cleaner "SaaS" look; halos softened; stats card now a cohesive rounded-2xl container with backdrop-blur; meta cards gain hover states and emerald icon tint.
+    78→- A2. Refactored audit-analysis.tsx: each risk now has a severity-coded left border (rose=critical, amber=high, slate=medium) + matching icon + severity badge; recommendations became a numbered list (1..n) with bold action verb + detail sub-text; increased line-height; added a closing "Leçon clé de l'audit" pedagogical card.
+    79→- A3. Unified investigation-panel.tsx into a single "Mission Control" container (one bordered card with top bar + two-pane body). Dashboard stats + reveal panel no longer feel like two disconnected designs.
+    80→- A4. Built a real 2D SoD matrix in framework-section.tsx: rows = users (M.Dubois, M.Petit, Admin_IT), columns = 6 tasks (createVendor, editRib, enterInvoice, approvePayment, adminConfig, financialTx). Conflict cells render as red X badges, valid holds as green checks, missing as dashed cells. Below: explicit list of detected SoD conflicts + best-practice note.
+    81→- A5. COSO mapping upgraded: each of the 5 components now has a health bar (broken=20%, weak=55%, ok=100%) + status icon (ShieldAlert/AlertOctagon/ShieldCheck) + status badge. Much more "compliance dashboard" feel.
+    82→- Tightened section padding (py-12 → py-10 on comparison section) and improved text contrast across tables (slate-400 → slate-600 for IPs, modules, log IDs) per VLM feedback.
+    83→
+    84→B. New features (mandatory)
+    85→- B1. NEW component comparison-heatmap.tsx: appears only after reveal. Shows every log with: your verdict (🚩 flagged / — ignored), the auditor's expected verdict, and a status badge (Détecté / Manqué / Faux positif / Correctement ignoré). Includes 4 metric cards (Rappel/sensibilité, Précision, Faux positifs, Manquées) + a 3-card pedagogical feedback block.
+    86→- B2. localStorage persistence: full session state (flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted) saved under key `audit-lab-techfinance-v2` and restored on reload. Verified via reload test — 7 flags + revealed state + quiz answers all survived.
+    87→- B3. Timed mode toggle: Switch in the Mission Control top bar. When ON, a timer starts on the first flag and stops on reveal; the elapsed time shows both in the hero stats card (with Clock icon) and inside the reveal panel. Toggle off resets the timer. Toast notifications on enable/disable.
+    88→- B4. Export audit report: "Exporter" button downloads a structured JSON file (audit-lab-techfinance-{timestamp}.json) containing meta, investigation metrics (flagged logs, correct detections, false positives, missed, accuracy %, revealed, timed mode, elapsed), quiz state, and expected findings. Verified the downloaded file content.
+    89→- Reset session button: clears all flags, hides analysis, resets timer, clears quiz answers, persists the cleared state.
+    90→
+    91→Verification Results (agent-browser + VLM):
+    92→- ✅ Lint clean (`bun run lint` → 0 errors, 0 warnings). Used eslint-disable block for the legitimate localStorage hydration pattern.
+    93→- ✅ Dev server stable (200 responses, no runtime errors, compiled in ~150ms).
+    94→- ✅ No console errors / no hydration mismatches after refactor.
+    95→- ✅ Hero VLM: "title color is a soft, professional mint green rather than a harsh neon" + "background is clean and well-organized".
+    96→- ✅ Logs table contrast: 9/10 from VLM.
+    97→- ✅ Constats section: 9/10 from VLM.
+    98→- ✅ Full revealed page: 8/10 overall polish from VLM (improved from baseline).
+    99→- ✅ Mobile (390px) fully responsive — no overflow, vertical stacking works.
+   100→- ✅ Timed mode: verified timer counts up (00:03 after 3.5s), displays in header.
+   101→- ✅ Export: JSON file downloaded with correct structure.
+   102→- ✅ Persistence: reload restored 7 flags + revealed state + quiz answers.
+   103→- ✅ Reset: cleared all state + persisted cleared state.
+   104→- ✅ Quiz controlled-mode: 3/3 score still works with external state.
+   105→
+   106→Stage Summary:
+   107→- Files modified: audit-header.tsx, audit-analysis.tsx, investigation-panel.tsx, framework-section.tsx, self-evaluation.tsx, audit-data.ts (added RiskSeverity, structured recommendations, 2D SoD matrix data), page.tsx (full state management refactor + localStorage + timer + export + reset + comparison heatmap wiring).
+   108→- Files created: comparison-heatmap.tsx (NEW feature component).
+   109→- The app is now significantly more polished (8-9/10 VLM ratings) and more pedagogically rich (comparison heatmap gives direct feedback on student accuracy).
+   110→- All Round 1 functionality preserved; no regressions detected.
+   111→
+   112→Unresolved / Next steps (recommended for next cron round):
+   113→- PDF export of the audit report (currently JSON only) — would require the pdf skill (ReportLab) or a print-stylesheet approach.
+   114→- Additional audit scenarios (inventory cycle, revenue cycle, closing entries) as a selectable case library.
+   115→- Internationalization (EN/FR toggle) — content is currently FR-only.
+   116→- Backend API + Prisma to store anonymized class scores for a leaderboard (would need db schema + API route).
+   117→- A "hint" system for struggling students (reveals one expected flag at a time, with a score penalty).
+   118→- Audio narration of the auditor's analysis for accessibility.
+   119→
+   120→---
+   121→Task ID: 3
+   122→Agent: web-dev-reviewer (cron round 3)
+   123→Task: QA via agent-browser + VLM, add new features (hint system, detail dialog, fraud timeline) and improve styling (scroll progress bar, back-to-top, micro-interactions).
+   124→
+   125→Work Log:
+   126→- Read worklog from Round 2 (stable, 8-9/10 VLM, no bugs).
+   127→- QA testing with agent-browser: confirmed no console errors, no hydration issues, all interactive flows working.
+   128→- Ran VLM on hero (9/10 hero, soft mint title, clean background) and constat cards (9/10). VLM suggested: pulsing severity indicators, progressive disclosure hover effects, status indicators, "Start Analysis" CTA.
+   129→- Identified 3 high-value new features: hint system, log detail dialog, fraud timeline visualization.
+   130→- Also identified styling additions: scroll progress bar, back-to-top button.
+   131→
+   132→Implemented Round 3 changes:
+   133→
+   134→A. Styling improvements (mandatory)
+   135→- Created scroll-utils.tsx: ScrollProgressBar (thin emerald gradient bar at page top tracking scroll position) and BackToTopButton (floating rounded-full button appearing after 600px scroll, smooth scroll to top).
+   136→- Updated logs-table.tsx: added Eye icon per row (action column expanded from 44px to 80px) to open log detail dialog; added "Voir détails" legend item.
+   137→
+   138→B. New features (mandatory)
+   139→- B1. NEW component hint-system.tsx: "Système d'indices" embedded in Mission Control (LEFT pane, below problem groups). Shows revealed hints as amber/rose/fuchsia cards with P1/P2/P3 codes + "Signalé" / "Non signalé" badges. Button "Utiliser un indice (N restant) -15% précision". Max 3 hints. Each hint reveals the first unflagged expected ID via toast. Accuracy penalty: -15% per hint. After reveal, hint system hides.
+   140→- B2. NEW component log-detail-dialog.tsx: shadcn Dialog showing full structured log details (time, user, department, module, IP with badges for after-hours/IP suspicious). Before reveal: raw data + "Révèle l'analyse pour voir la note de l'auditeur". After reveal: colored left-border card with auditorNote (severity-coded).
+   141→- B3. NEW component fraud-timeline.tsx: visual CSS timeline with vertical line + timeline dots (color-coded by problem: rose=PAM, amber=SoD, fuchsia=Override, emerald=System). 7 entries chronologically (03:00 → 10:40). Hover elevation + shadow on cards. Closing pedagogical note about chain of vulnerabilities.
+   142→- Page state updated: added hintsUsed, revealedHintIds, detailLogId, detailOpen states. All persisted in localStorage. handleUseHint reveals one unflagged expected ID with toast. hintPenalty = hintsUsed * 15 applied to accuracy in investigation panel, comparison heatmap, and export.
+   143→- InvestigationPanel updated: accepts hintsUsed, revealedHintIds, hintPenalty, onUseHint props. Accuracy display now shows "(-X% indices)" when hints used. HintSystem rendered below problem groups with border separator.
+   144→- ComparisonHeatmap updated: accepts hintPenalty, applies to precision metric.
+   145→- Export JSON updated: includes rawAccuracyPct, hintPenaltyPct, finalAccuracyPct, hintsUsed.
+   146→- Reset clears hintsUsed + revealedHintIds.
+   147→- LogsTable grid updated: column widths changed (flag 44px → actions 80px). Header shows "Actions" label.
+   148→
+   149→Verification Results:
+   150→- ✅ Lint clean (0 errors, 0 warnings).
+   151→- ✅ Dev server stable (200 responses).
+   152→- ✅ No console errors / no hydration issues.
+   153→- ✅ Hint system: clicked "Utiliser un indice" → toast "Indice #1 : regarde le log #1" appeared correctly. Button shows "(2 restant)". Hint cards rendered with P2/PAM badge + "Non signalé" status.
+   154→- ✅ Log detail dialog: clicked Eye icon → dialog opens showing all fields + "Hors heures" badge + "IP inhabituelle" badge. Before reveal: shows "Révèle l'analyse pour voir la note de l'auditeur senior".
+   155→- ✅ Fraud timeline: all 7 chronological entries present (03:00 through 10:40). PAM/SoD/Override/System color coding visible.
+   156→- ✅ Scroll progress bar: gradient bar present at top of page.
+   157→- ✅ Back-to-top button: appears after scrolling past threshold.
+   158→- ✅ Accuracy penalty: "(-15% indices)" shown in Mission Control precision badge.
+   159→- ✅ Export: JSON includes hint penalty metrics.
+   160→- ✅ Persistence: hintsUsed + revealedHintIds survive reload (localStorage).
+   161→- ✅ Reset: clears hints.
+   162→- ✅ VLM overall: 9/10. "The single most impressive feature is the chronological fraud timeline." Suggested mobile table responsiveness as remaining issue (expected for dense data on 390px).
+   163→
+   164→Stage Summary:
+   165→- Files created: hint-system.tsx, log-detail-dialog.tsx, fraud-timeline.tsx, scroll-utils.tsx.
+   166→- Files modified: investigation-panel.tsx (hint system integration + hintPenalty in accuracy), comparison-heatmap.tsx (hintPenalty in precision), logs-table.tsx (Eye icon + actions column), page.tsx (full state management for hints + detail dialog + scroll utils + fraud timeline).
+   167→- App now at 9/10 VLM polish. Fraud timeline rated "most impressive feature".
+   168→- Pedagogical depth significantly enhanced: hint system helps struggling students; detail dialog makes individual logs explorable; fraud timeline shows the chronological story.
+   169→
+   170→Unresolved / Next steps (for next cron round):
+   171→- Mobile table responsiveness: dense data tables (SoD matrix, comparison heatmap) require horizontal scrolling on small screens. Could add touch-friendly scroll indicators or responsive card-based alternatives.
+   172→- PDF export (using pdf skill) — currently JSON only.
+   173→- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+   174→- Internationalization (EN/FR toggle).
+   175→- Backend API + Prisma leaderboard for class scores.
+   176→- Audio narration of auditor's analysis for accessibility.
+   177→- "Pulse" animation on critical unflagged log rows to hint at suspiciousness.
+   178→- Hover elevation transitions on constat cards and timeline entries.
+   179→
+   180→---
+   181→Task ID: 4-a
+   182→Agent: celebration-overlay-creator
+   183→Task: Create CelebrationOverlay component for perfect detection celebration animation.
+   184→
+   185→Work Log:
+   186→- Read worklog to understand project context (Audit Lab — TechFinance Corp, 7 expected anomaly flags across 3 problem groups).
+   187→- Read existing components (investigation-panel.tsx, page.tsx) to understand the state management pattern and code style.
+   188→- Created `/home/z/my-project/src/components/audit/celebration-overlay.tsx` with:
+   189→  - Canvas-based confetti particle system (120 particles, 5 colors: emerald, amber, rose, teal, white)
+   190→  - 3 particle shapes (rect, circle, strip) with randomized sizes, fall speeds, drift, rotation
+   191→  - Particles start above viewport and rain down, fading out below 80% screen height
+   192→  - Centered modal overlay with Trophy icon (lucide-react), title "Investigation complète ! 🎉", subtext about flagging all anomalies, and two stat cards (anomalies + accuracy)
+   193→  - Framer Motion animations: backdrop fade-in, modal spring entrance (scale + opacity), staggered text/icon reveals
+   194→  - Auto-dismiss after 5 seconds or on backdrop click
+   195→  - sessionStorage flag (`audit-lab-celebration-dismissed`) to prevent re-trigger on re-render
+   196→  - `dismissed` state initialized as true, checked against sessionStorage on mount (eslint-disable block for legitimate hydration pattern, matching page.tsx convention)
+   197→  - Props: `{ perfectDetection: boolean; accuracy: number; correctFlags: number; totalExpected: number }`
+   198→  - Responsive design (mx-4, sm:text-3xl, sm:p-8)
+   199→  - Proper ARIA attributes (dialog, aria-modal, aria-label, aria-hidden on canvas)
+   200→  - Stop propagation on modal card click to prevent accidental dismissal
+   201→  - Window resize handler for canvas dimensions
+   202→  - Cleanup of animation frames, timers, and canvas on dismiss/unmount
+   203→- Lint passes clean (0 errors, 0 warnings).
+   204→- Dev server stable (200 responses, no runtime errors).
+   205→
+   206→Stage Summary:
+   207→- File created: celebration-overlay.tsx (NEW component, ~350 lines)
+   208→- The component is ready to be integrated into page.tsx — requires passing `perfectDetection` (computed as: all 7 expected IDs flagged AND not yet revealed), `accuracy`, `correctFlags`, `totalExpected` props.
+   209→- No modifications to existing files were made (component is self-contained and waiting to be wired up).
+   210→
+   211→---
+   212→Task ID: 4-b
+   213→Agent: methodology-glossary-creator
+   214→Task: Create "Audit Methodology Glossary" component for the Audit Lab — TechFinance Corp project.
+   215→
+   216→Work Log:
+   217→- Read worklog.md to understand project context (3 previous cron rounds, stable app at 9/10 VLM polish).
+   218→- Read existing components (framework-section.tsx, badge.tsx, card.tsx) to match code style: Framer Motion whileInView, Badge variant="outline" with custom className, cn() utility for conditional styles.
+   219→- Created `/home/z/my-project/src/components/audit/methodology-glossary.tsx` with:
+   220→  - "use client" directive for Framer Motion compatibility.
+   221→  - Props: `{ revealed: boolean }` — component returns null when revealed is false.
+   222→  - Section header: Badge "Référentiel" with BookOpen icon, title "Méthodologie d'audit — Glossaire des concepts clés", descriptive text.
+   223→  - 12 glossary entries covering all required terms (SoD, PAM, ITGC, ICFR, Maker-Checker, 3-Way Matching, Ghost Vendor, Key Control, Material Weakness, MITRE ATT&CK T1078, COSO Framework, SOX).
+   224→  - Each entry has: appropriate lucide-react icon (ShieldHalf, KeyRound, Settings, FileCheck, Users, ArrowLeftRight, Ghost, Star, AlertTriangle, Bug, LayoutGrid, Scale), acronym display, full term name, category Badge, short definition in French.
+   225→  - 4 colour-coded categories with distinct themes:
+   226→    - SoD/Contrôles → amber (badge, icon bg, card border)
+   227→    - PAM/Accès → rose
+   228→    - SOX/COSO/Référentiels → purple
+   229→    - Fraude → fuchsia
+   230→  - Responsive grid: 1 column (mobile), 2 columns (sm), 3 columns (lg).
+   231→  - Card hover effects: hover:shadow-md hover:-translate-y-0.5 transition-all.
+   232→  - Framer Motion staggered entrance animation: whileInView with 0.06s delay per card.
+   233→  - Header also animates with whileInView fade-up.
+   234→  - Section uses bg-slate-50/40 background with border-t for visual separation.
+   235→- Lint passes clean (0 errors, 0 warnings).
+   236→- Dev server stable (200 responses, no runtime errors).
+   237→
+   238→Stage Summary:
+   239→- File created: methodology-glossary.tsx (NEW component, ~190 lines)
+   240→- The component is self-contained and ready to be integrated into page.tsx — requires passing the `revealed` boolean prop.
+   241→- No modifications to existing files were made.
+   242→
+   243→---
+   244→Task ID: 4
+   245→Agent: web-dev-reviewer (cron round 4)
+   246→Task: QA via agent-browser, add new features (celebration overlay, methodology glossary, keyboard shortcuts, more quiz questions) and improve styling (pulse animation on unflagged critical rows, hover micro-animations, enhanced footer, keyboard shortcut hints).
+   247→
+   248→Work Log:
+   249→- Read worklog from Round 3 (stable, 9/10 VLM, fraud timeline rated "most impressive feature").
+   250→- QA testing with agent-browser: confirmed no console errors, no hydration issues, all interactive flows working. Hero, flagged state, revealed state all render correctly.
+   251→- Read all 13 component files to assess current styling and identify enhancement opportunities.
+   252→- Lint clean (0 errors, 0 warnings) from Round 3.
+   253→
+   254→Implemented Round 4 changes:
+   255→
+   256→A. Styling improvements (mandatory)
+   257→- A1. Added CSS keyframe animation `animate-pulse-subtle` in globals.css: subtle background-color pulse (transparent → slight rose tint → transparent) on a 3s cycle. Applied to unflagged critical log rows before reveal (`shouldPulse = !revealed && isCritical && !flagged`). Gives a gentle hint to students about suspicious rows without revealing the answer.
+   258→- A2. Added custom scrollbar styling in globals.css for `.custom-scrollbar` containers (thin 6px scrollbar with rounded corners, semi-transparent thumb).
+   259→- A3. Enhanced audit-analysis.tsx: constat cards now have hover micro-animations (`hover:shadow-md hover:-translate-y-0.5 transition-all duration-200`). Cards lift slightly on hover for a more tactile feel.
+   260→- A4. Enhanced audit-footer.tsx: gradient background (`from-slate-900 via-slate-900 to-slate-950`), larger icon in emerald container, "TechFinance Corp" subtitle badge, longer descriptive text, emerald-colored section headings, hover transitions on list items (`hover:text-slate-200`), Heart icon with "Made for audit students" tagline, increased padding (py-10), added PCAOB Standards reference.
+   261→- A5. Updated logs-table.tsx legend: added keyboard shortcut hint (`kbd 1–0 Raccourcis clavier`) that appears only before reveal, styled as a bordered badge with monospace font.
+   262→
+   263→B. New features (mandatory)
+   264→- B1. NEW component celebration-overlay.tsx (created by subagent): Canvas-based confetti particle system (120 particles, 5 colors, 3 shapes). Spring-animated modal with Trophy icon, title "Investigation complète ! 🎉", subtext, and stat cards (anomalies + precision). Auto-dismisses after 5 seconds or on backdrop click. sessionStorage flag prevents re-trigger. Triggered when `perfectDetection = !revealed && correctFlags === TOTAL_FINDINGS && falsePositives === 0`.
+   265→- B2. NEW component methodology-glossary.tsx (created by subagent): 12 glossary entries (SoD, PAM, ITGC, ICFR, Maker-Checker, 3-Way Matching, Ghost Vendor, Key Control, Material Weakness, MITRE ATT&CK T1078, COSO Framework, SOX). Color-coded by 4 categories (amber=SoD/Controls, rose=PAM/Access, purple=SOX/COSO/Frameworks, fuchsia=Fraud). Responsive grid (1→2→3 cols). Staggered Framer Motion entrance. Hover elevation effects. Only renders after reveal.
+   266→- B3. Keyboard shortcuts: keys 1–0 toggle flag on corresponding log IDs 1–10. Escape closes detail dialog. Shortcuts disabled after reveal and during detail dialog. useEffect with proper dependency array placed after toggleFlag and closeDetail declarations (lint compliance).
+   267→- B4. Expanded quiz from 3 to 5 questions: added Q4 (SOX deficiency vs material weakness distinction) and Q5 (ITGC access controls for PAM problem). Both are pedagogically deep questions testing framework understanding. Updated self-evaluation.tsx to dynamically show question count (`{questions.length} questions`).
+   268→- B5. Perfect detection logic in page.tsx: computes correctFlags, falsePositives, rawAccuracy, accuracy, and perfectDetection flag. Passed to CelebrationOverlay component.
+   269→- B6. Wired MethodologyGlossary into page.tsx between FrameworkSection and SelfEvaluation sections.
+   270→
+   271→Verification Results:
+   272→- ✅ Lint clean (0 errors, 0 warnings after fixing keyboard shortcut useEffect ordering).
+   273→- ✅ Dev server stable (200 responses).
+   274→- ✅ No console errors / no hydration issues.
+   275→- ✅ Keyboard shortcuts: pressing keys 1–8 toggles flags on corresponding logs correctly.
+   276→- ✅ Celebration overlay: triggered when all 7 expected anomalies flagged before reveal; confetti particles visible; modal with Trophy icon and stats; auto-dismisses after ~5s.
+   277→- ✅ Methodology glossary: 12 cards render after reveal; 4 color-coded categories visible; responsive grid.
+   278→- ✅ Pulse animation: unflagged critical rows pulse subtly with rose tint before reveal.
+   279→- ✅ Quiz: 5 questions now available; dynamic count shown.
+   280→- ✅ Enhanced footer: gradient background, hover transitions, more content.
+   281→- ✅ Mobile responsive (390x844 tested).
+   282→
+   283→Stage Summary:
+   284→- Files created: celebration-overlay.tsx, methodology-glossary.tsx.
+   285→- Files modified: audit-data.ts (2 new quiz questions), audit-analysis.tsx (hover micro-animations), audit-footer.tsx (gradient background + enhanced content), globals.css (pulse animation + custom scrollbar), logs-table.tsx (keyboard shortcut hint + pulse animation class), self-evaluation.tsx (dynamic question count), page.tsx (keyboard shortcuts, celebration overlay, methodology glossary, perfect detection logic).
+   286→- App now has 5 quiz questions (vs 3), 12 glossary terms, confetti celebration for perfect detection, keyboard shortcuts, subtle pulse hints, and enhanced visual polish throughout.
+   287→- All previous functionality preserved; no regressions.
+   288→
+   289→Unresolved / Next steps (for next cron round):
+   290→- PDF export (using pdf skill) — currently JSON only.
+   291→- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+   292→- Internationalization (EN/FR toggle).
+   293→- Backend API + Prisma leaderboard for class scores.
+   294→- Dark mode toggle (next-themes integration).
+   295→- Audio narration of auditor's analysis for accessibility.
+   296→- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+   297→
+   298→---
+   299→Task ID: 5-b
+   300→Agent: quiz-questions-adder
+   301→Task: Add 2 more quiz questions (id 6, 7) to audit-data.ts
+   302→
+   303→Work Log:
+   304→- Read audit-data.ts
+   305→- Added question 6 (Maker-Checker principle) and question 7 (CCM vs periodic)
+   306→- Updated worklog
+   307→
+   308→Stage Summary:
+   309→- quizQuestions array now has 7 questions (ids 1-7)
+   310→
+   311→---
+   312→Task ID: 5-a
+   313→Agent: risk-flow-diagram-creator
+   314→Task: Create RiskFlowDiagram component
+   315→
+   316→Work Log:
+   317→- Read worklog.md to understand project context (4 previous cron rounds, stable app at 9/10 VLM polish, 15 audit components).
+   318→- Read existing components for code style reference: framework-section.tsx (SOX dark slate box pattern), fraud-timeline.tsx (problem color configs, Framer Motion staggered entrance), methodology-glossary.tsx (Badge patterns, responsive grid), page.tsx (state management and composition).
+   319→- Read audit-data.ts to confirm problem codes, log IDs, and descriptions: P1 (SoD: logs 3,4,6), P2 (PAM: logs 1,2), P3 (Override: logs 7,8).
+   320→- Created `/home/z/my-project/src/components/audit/risk-flow-diagram.tsx` (~200 lines) with:
+   321→  - "use client" directive, motion from framer-motion, Badge from @/components/ui/badge, cn() from @/lib/utils, lucide-react icons (ArrowRight, ShieldAlert, Skull, LockOpen, Link2, Lightbulb).
+   322→  - Props: `{ revealed: boolean }` — returns null when revealed is false.
+   323→  - Section header: Badge "Chaîne de vulnérabilités" with Link2 icon, title explaining causal linkage, descriptive text about prerequisite chain.
+   324→  - Dark slate-900 background container (matching SOX box in framework-section.tsx), rounded-2xl, border-slate-900, with white text.
+   325→  - 3 chain nodes (PAM P2 → SoD P1 → Override P3) displayed as white cards with color-coded left borders:
+   326→    - P2 (rose): ShieldAlert icon, rose badge/border/bg/text, logs #1, #2
+   327→    - P1 (amber): Skull icon, amber badge/border/bg/text, logs #3, #4, #6
+   328→    - P3 (fuchsia): LockOpen icon, fuchsia badge/border/bg/text, logs #7, #8
+   329→  - Each node card contains: problem code Badge (P2/P1/P3), icon + title row, one-line description, small numbered log ID badges.
+   330→  - Spring-animated staggered entrance (scale: 0.85 → 1, delay per node: i * 0.15).
+   331→  - Hover elevation on cards: hover:shadow-xl hover:-translate-y-1.
+   332→  - Between each pair of nodes: gradient arrow (horizontal line on mobile, vertical on desktop) with bg-gradient-to-r from source node color to target node color, animated "PERMET" label (pulsing opacity animation, 2s cycle), and ArrowRight icon (rotated 90° on desktop).
+   333→  - Responsive layout: flex-col items-center gap-4 on mobile, flex-row items-stretch gap-0 on md+ screens.
+   334→  - Pedagogical note below the flow: dark slate-800 container with Lightbulb icon in emerald, title "Leçon clé : l'audit traque les chaînes causales, pas les symptômes isolés", detailed explanation with color-highlighted keywords (rose=PAM permet, amber=SoD permet, fuchsia=un seul maillon), emphasizing that breaking one link (PAM Vault + MFA) would have prevented the entire chain.
+   335→- Lint passes clean (0 errors, 0 warnings).
+   336→- Dev server stable (200 responses, no runtime errors from the new component).
+   337→
+   338→Stage Summary:
+   339→- File created: risk-flow-diagram.tsx (NEW component, ~200 lines)
+   340→- The component is self-contained and ready to be integrated into page.tsx — requires passing the `revealed` boolean prop.
+   341→- No modifications to existing files were made (component is waiting to be wired up by a future agent).
+   342→

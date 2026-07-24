@@ -308,11 +308,15 @@ export function AuditAnalysis({ constats, revealed }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-12 text-center"
+              className="group rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-12 text-center transition-all hover:border-slate-400 hover:shadow-md"
             >
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <motion.div
+                animate={{ rotate: [0, 5, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-500 transition-colors"
+              >
                 <BookOpen className="h-6 w-6" />
-              </div>
+              </motion.div>
               <h3 className="mt-4 text-lg font-semibold text-slate-700">
                 Analyse verrouillée
               </h3>

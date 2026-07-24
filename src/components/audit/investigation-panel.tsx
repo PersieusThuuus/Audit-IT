@@ -9,6 +9,7 @@ import {
   Sparkles,
   RotateCcw,
   Download,
+  Printer,
   Timer,
   TimerOff,
   Gauge,
@@ -19,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { HintSystem } from "@/components/audit/hint-system";
+import { AnimatedCounter } from "@/components/audit/scroll-utils";
 
 interface Props {
   flaggedIds: number[];
@@ -135,6 +137,17 @@ export function InvestigationPanel({
                 <Download className="mr-1.5 h-3.5 w-3.5" />
                 Exporter
               </Button>
+              {revealed && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.print()}
+                  className="h-8"
+                >
+                  <Printer className="mr-1.5 h-3.5 w-3.5" />
+                  Imprimer
+                </Button>
+              )}
             </div>
           </div>
 
@@ -156,9 +169,9 @@ export function InvestigationPanel({
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2.5">
-                <Stat value={correctFlags} label="Détectées" color="emerald" />
-                <Stat value={falsePositives} label="Faux positifs" color="amber" />
-                <Stat value={missed} label="Manquées" color="rose" />
+                <Stat value={correctFlags} label="Détectées" color="emerald" animated />
+                <Stat value={falsePositives} label="Faux positifs" color="amber" animated />
+                <Stat value={missed} label="Manquées" color="rose" animated />
               </div>
 
               {/* Groupes par problème */}
@@ -348,10 +361,12 @@ function Stat({
   value,
   label,
   color,
+  animated,
 }: {
   value: number;
   label: string;
   color: "emerald" | "amber" | "rose";
+  animated?: boolean;
 }) {
   const colorMap = {
     emerald: "text-emerald-700 bg-emerald-50 border-emerald-200",
@@ -359,8 +374,10 @@ function Stat({
     rose: "text-rose-700 bg-rose-50 border-rose-200",
   };
   return (
-    <div className={cn("rounded-xl border p-3 text-center", colorMap[color])}>
-      <div className="text-2xl font-bold tabular-nums">{value}</div>
+    <div className={cn("rounded-xl border p-3 text-center transition-all duration-200 hover:shadow-md hover:-translate-y-0.5", colorMap[color])}>
+      <div className="text-2xl font-bold tabular-nums">
+        {animated ? <AnimatedCounter value={value} className="tabular-nums" /> : value}
+      </div>
       <div className="mt-0.5 text-[11px] font-medium leading-tight">{label}</div>
     </div>
   );

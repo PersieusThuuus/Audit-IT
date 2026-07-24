@@ -145,3 +145,44 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: oklch(0.7 0 0 / 70%);
 }
+
+/* Print stylesheet — for "Print audit report" */
+@media print {
+  /* Hide interactive elements */
+  .no-print,
+  button,
+  [role="switch"],
+  input,
+  .fixed,
+  .animate-pulse-subtle {
+    display: none !important;
+  }
+
+  /* Remove shadows and gradients for cleaner printing */
+  * {
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+
+  /* Ensure text is readable */
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt !important;
+  }
+
+  /* Expand max-width for print */
+  .max-w-7xl {
+    max-width: 100% !important;
+  }
+
+  /* Page breaks */
+  section {
+    page-break-inside: avoid;
+  }
+
+  /* Show hidden content */
+  .print-show {
+    display: block !important;
+  }
+}

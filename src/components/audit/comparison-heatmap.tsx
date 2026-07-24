@@ -12,6 +12,7 @@ import {
 import { type ErpLog } from "@/lib/audit-data";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { AnimatedCounter } from "@/components/audit/scroll-utils";
 
 interface Props {
   logs: ErpLog[];
@@ -312,7 +313,10 @@ function MetricCard({
         </span>
         <Icon className="h-4 w-4 opacity-70" />
       </div>
-      <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums">
+        <AnimatedCounter value={parseInt(value) || 0} className="tabular-nums" />
+        {value.endsWith('%') ? '%' : ''}
+      </p>
       <p className="mt-0.5 text-[11px] opacity-80">{sub}</p>
     </div>
   );

@@ -20,9 +20,9 @@ export function ScrollProgressBar() {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 z-50 h-1 w-full bg-transparent">
+    <div className="fixed top-0 left-0 z-50 h-1.5 w-full bg-transparent">
       <motion.div
-        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400"
+        className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
         style={{ width: `${scrollPct}%` }}
         transition={{ duration: 0.1 }}
       />
@@ -50,21 +50,52 @@ export function BackToTopButton() {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.3 }}
+          initial={{ opacity: 0, y: 20, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.9 }}
+          transition={{ duration: 0.3, type: "spring", stiffness: 200 }}
           className="fixed bottom-6 right-6 z-40"
         >
           <Button
             size="sm"
             onClick={scrollToTop}
-            className="h-9 rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-800"
+            className="h-10 w-10 rounded-full bg-white/80 text-slate-900 shadow-lg backdrop-blur-md ring-1 ring-slate-200/80 hover:bg-white hover:shadow-xl hover:ring-slate-300 transition-all duration-200 p-0"
           >
             <ArrowUp className="h-4 w-4" />
           </Button>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// ── Animated Counter ────────────────────────────────────────────────────────
+// Smoothly counts from 0 to targetValue on mount or when targetValue changes
+export function AnimatedCounter({
+  value,
+  duration = 0.6,
+  className = "",
+}: {
+  value: number;
+  duration?: number;
+  className?: string;
+}) {
+  const [displayed, setDisplayed] = useState(0);
+
+  useEffect(() => {
+    // Skip animation for initial hydration (prevent mismatch)
+    setDisplayed(value);
+  }, [value]);
+
+  return (
+    <motion.span
+      key={value}
+      initial={{ opacity: 0.5, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3, type: "spring", stiffness: 180 }}
+      className={className}
+    >
+      {displayed}
+    </motion.span>
   );
 }

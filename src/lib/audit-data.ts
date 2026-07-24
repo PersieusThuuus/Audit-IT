@@ -630,4 +630,32 @@ export const quizQuestions: QuizQuestion[] = [
     explanation:
       "Le problème PAM touche directement le contrôle d'accès logique (ITGC Access Controls) : pas de MFA sur les comptes admin, pas de coffre-fort de privilèges (PAM Vault), pas de session recording, pas de liste blanche d'IP, pas d'alerte automatique sur les connexions hors heures. Ce sont tous des sous-contrôles ITGC d'accès qui sont défaillants.",
   },
+  {
+    id: 6,
+    question:
+      "Dans le cas TechFinance, quel contrôle organisationnel spécifique aurait empêché la fraude au fournisseur fictif si il avait été correctement implémenté ?",
+    options: [
+      "Un contrôle de changement (change management) sur les modifications de l'ERP",
+      "Le principe du Maker-Checker (validation par un second collaborateur indépendant) sur la création de fournisseur et le paiement",
+      "Un rapprochement automatique des comptes (auto-reconciliation)",
+      "Un audit physique des stocks",
+    ],
+    correct: 1,
+    explanation:
+      "Le Maker-Checker (ou contrôle des 4 yeux) exige qu'une seconde personne, d'un service différent, valide toute création de fournisseur et tout paiement au-dessus d'un seuil. Sans ce contrôle, M.Dubois a pu créer le fournisseur, saisir la facture et lancer le paiement sans aucune tierce vérification — schéma complet de ghost vendor.",
+  },
+  {
+    id: 7,
+    question:
+      "Quelle approche d'audit aurait détecté le contournement du contrôle de paiement (log #8) en temps réel plutôt que lors d'un test trimestriel ?",
+    options: [
+      "Un test d'audit SoD trimestriel avec un outil de revue des droits",
+      "Le continuous controls monitoring (CCM) — surveillance automatique en temps réel des contournements de contrôles clés",
+      "Une revue annuelle des états financiers par l'auditeur externe",
+      "Un inventaire physique tournant des actifs",
+    ],
+    correct: 1,
+    explanation:
+      "Le CCM (continuous controls monitoring) surveille en temps réel les événements sensibles — comme le contournement d'un contrôle automatique de paiement. Un test trimestriel SoD aurait détecté le conflit de droits, mais pas le contournement du contrôle SOX en temps réel. Le CCM est la modernisation de l'audit interne : de périodique à continu.",
+  },
 ];

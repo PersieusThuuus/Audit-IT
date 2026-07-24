@@ -82,7 +82,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white transition-shadow hover:shadow-md hover:shadow-slate-900/30">
                 <Activity className="h-4 w-4" />
               </span>
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -138,7 +138,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
         </div>
 
         {/* Tableau */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           {/* En-tête colonnes */}
           <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
             <div className="text-center">#</div>

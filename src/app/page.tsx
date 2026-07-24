@@ -24,6 +24,7 @@ import { AuditFooter } from "@/components/audit/audit-footer";
 import { ScrollProgressBar, BackToTopButton } from "@/components/audit/scroll-utils";
 import { CelebrationOverlay } from "@/components/audit/celebration-overlay";
 import { MethodologyGlossary } from "@/components/audit/methodology-glossary";
+import { RiskFlowDiagram } from "@/components/audit/risk-flow-diagram";
 import { useToast } from "@/hooks/use-toast";
 
 // IDs attendus (anomalies réelles)
@@ -355,7 +356,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
-      <ScrollProgressBar />
+      <div className="no-print"><ScrollProgressBar /></div>
 
       <AuditHeader
         flaggedCount={flaggedIds.length}
@@ -400,6 +401,8 @@ export default function Home() {
 
         <AuditAnalysis constats={constats} revealed={revealed} />
 
+        <RiskFlowDiagram revealed={revealed} />
+
         <FraudTimeline revealed={revealed} />
 
         <ComparisonHeatmap
@@ -432,7 +435,7 @@ export default function Home() {
       </main>
 
       <AuditFooter />
-      <BackToTopButton />
+      <div className="no-print"><BackToTopButton /></div>
 
       {/* Celebration overlay for perfect detection */}
       <CelebrationOverlay

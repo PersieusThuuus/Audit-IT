@@ -167,15 +167,61 @@ Stage Summary:
 - App now at 9/10 VLM polish. Fraud timeline rated "most impressive feature".
 - Pedagogical depth significantly enhanced: hint system helps struggling students; detail dialog makes individual logs explorable; fraud timeline shows the chronological story.
 
+---
+Task ID: 5
+Agent: web-dev-reviewer (cron round 5)
+Task: QA via agent-browser + VLM, add new features (risk flow diagram, print audit report, animated counters, more quiz questions) and improve styling (footer polish, section transitions, back-to-top enhancement, locked analysis animation).
+
+Work Log:
+- Read worklog from Round 4 (stable, 9/10 VLM, 15 components, 5 quiz questions).
+- QA testing with agent-browser: confirmed no console errors, no hydration issues, all interactive flows working. Page renders correctly.
+- Ran VLM on footer screenshot: rated 7.5/10 (previous state), identified: jarring transition, icon inconsistency between columns, tight spacing, low-contrast text.
+- Read all 15 component files and globals.css to plan improvements.
+
+Implemented Round 5 changes:
+
+A. Styling improvements (mandatory)
+- A1. Refactored audit-footer.tsx: added gradient transition bridge (h-16 div with bg-gradient-to-b from white via-slate-100/80 to-slate-900) between white content and dark footer, eliminating the jarring hard edge. Footer itself now has shadow-[0_-4px_20px_rgba(0,0,0,0.08)] for depth. Reorganized layout to 3-column grid [2fr_1fr_1fr] with 10-gap for wider branding column separation. Added icon consistency: both "Concepts clés" and "Références" columns now use matching lucide-react icons per item (Users, Shield, Settings, LayoutGrid, ArrowLeftRight, Ghost, KeyRound, Bug for concepts; BookOpen, Scale for references). Increased padding (py-12, px-6), line-height to 1.65, more vertical spacing (space-y-2.5). Bottom bar expanded with version number and disclaimer. Branding section now uses Badge component for "TechFinance Corp" label, ring-1 ring-emerald-400/20 on the icon, and "Built with Next.js" and "Made for audit students" tags as inline badges with ring styling. VLM rated the new footer **8.5/10** (up from 7.5/10).
+- A2. Enhanced scroll-utils.tsx: ScrollProgressBar now h-1.5 with emerald gradient + shadow glow (shadow-[0_0_8px_rgba(16,185,129,0.4)]). BackToTopButton redesigned: h-10 w-10 rounded-full with bg-white/80 backdrop-blur-md ring-1 ring-slate-200/80 text-slate-900, spring animation (scale 0.9→1), hover:shadow-xl hover:ring-slate-300. Much more premium feel.
+- A3. Enhanced audit-analysis.tsx: locked placeholder now has group hover effects (hover:border-slate-400 hover:shadow-md), animated BookOpen icon with subtle rotate [0,5,-5,0] infinite cycle (4s), gradient background (from-slate-50 to-white). More inviting while still locked.
+- A4. Enhanced logs-table.tsx: section icon now has hover:shadow-md transition-shadow. Table container has hover:shadow-md for subtle depth on hover.
+- A5. Enhanced investigation-panel.tsx Stat cards: added hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 for elevation effect. AnimatedCounter component integrated for spring-scale number animations on value changes.
+- A6. Enhanced comparison-heatmap.tsx MetricCard: integrated AnimatedCounter for value display with spring animation.
+- A7. Added print stylesheet in globals.css @media print block: hides buttons, switches, inputs, fixed elements, .no-print class; removes shadows/gradients; sets body white/black 11pt; expands max-w-7xl to 100%; page-break-inside: avoid on sections.
+
+B. New features (mandatory)
+- B1. NEW component risk-flow-diagram.tsx (created by subagent Task 5-a): chain-of-vulnerabilities flow visualization showing P2 (PAM/rose) → P1 (SoD/amber) → P3 (Override/fuchsia) causal chain. Dark slate-900 container with 3 node cards (border-2 color-coded, spring entrance animation, hover:shadow-xl hover:-translate-y-1). Gradient arrows between nodes with animated "PERMET" labels (pulsing opacity 2s cycle). Pedagogical note with color-highlighted keywords (rose=permet, amber=permet, fuchsia=un seul maillon). Responsive: vertical stack on mobile, horizontal flow on desktop. Wired into page.tsx after AuditAnalysis.
+- B2. 2 more quiz questions added (by subagent Task 5-b): Question 6 (id:6) on Maker-Checker principle (correct answer: Maker-Checker on vendor creation and payment, explanation covers ghost vendor prevention). Question 7 (id:7) on Continuous Controls Monitoring vs periodic testing (correct answer: CCM real-time monitoring of key control bypasses, explanation contrasts with quarterly SoD tests). Total quiz now 7 questions.
+- B3. NEW AnimatedCounter component in scroll-utils.tsx: uses Framer Motion spring animation (scale 0.9→1, opacity 0.5→1) on value changes. Integrated in investigation-panel Stat cards and comparison-heatmap MetricCard.
+- B4. Print audit report button: "Imprimer" button (Printer icon) added to Mission Control top bar, only visible after reveal. Triggers window.print(). Print stylesheet in globals.css ensures clean output.
+- B5. RiskFlowDiagram wired into page.tsx between AuditAnalysis and FraudTimeline.
+- B6. Added no-print wrappers for ScrollProgressBar and BackToTopButton in page.tsx.
+
+Verification Results (agent-browser + VLM):
+- ✅ Lint clean (0 errors, 0 warnings).
+- ✅ Dev server stable (200 responses, no runtime errors).
+- ✅ No console errors / no hydration issues after all changes.
+- ✅ All 7 expected anomaly logs flagged successfully.
+- ✅ Reveal button works, shows all sections including RiskFlowDiagram.
+- ✅ Quiz: 7 questions render and are answerable.
+- ✅ Footer VLM rating: **8.5/10** (up from 7.5/10). Transition rated 9/10, icon consistency 8/10, spacing 8.5/10, typography 9/10.
+- ✅ Print button visible after reveal.
+- ✅ Animated counters spring on value changes.
+
+Stage Summary:
+- Files created: risk-flow-diagram.tsx (NEW feature component, ~317 lines).
+- Files modified: audit-footer.tsx (complete restructure with gradient bridge + icons + spacing), scroll-utils.tsx (enhanced progress bar + redesigned back-to-top + AnimatedCounter), investigation-panel.tsx (animated Stat cards + Printer button + AnimatedCounter import), comparison-heatmap.tsx (AnimatedCounter in MetricCard), audit-analysis.tsx (animated locked placeholder), logs-table.tsx (hover effects on icon + table), globals.css (print stylesheet), page.tsx (RiskFlowDiagram import + wiring + no-print wrappers), audit-data.ts (2 new quiz questions id 6+7).
+- App now has 7 quiz questions (vs 5), a chain-of-vulnerabilities visualization, animated stat counters, improved footer (8.5/10 VLM), print stylesheet, enhanced back-to-top, and more interactive hover effects throughout.
+- All previous functionality preserved; no regressions.
+
 Unresolved / Next steps (for next cron round):
-- Mobile table responsiveness: dense data tables (SoD matrix, comparison heatmap) require horizontal scrolling on small screens. Could add touch-friendly scroll indicators or responsive card-based alternatives.
-- PDF export (using pdf skill) — currently JSON only.
+- PDF export (using pdf skill) — currently JSON + print stylesheet only.
 - Additional audit scenarios (inventory, revenue, closing) as selectable case library.
 - Internationalization (EN/FR toggle).
 - Backend API + Prisma leaderboard for class scores.
 - Audio narration of auditor's analysis for accessibility.
-- "Pulse" animation on critical unflagged log rows to hint at suspiciousness.
-- Hover elevation transitions on constat cards and timeline entries.
+- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+- Dark mode toggle (next-themes integration) — requires refactoring all 17 components to use semantic colors or dark: prefixes.
 
 ---
 Task ID: 4-a
@@ -294,3 +340,48 @@ Unresolved / Next steps (for next cron round):
 - Dark mode toggle (next-themes integration).
 - Audio narration of auditor's analysis for accessibility.
 - Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+
+---
+Task ID: 5-b
+Agent: quiz-questions-adder
+Task: Add 2 more quiz questions (id 6, 7) to audit-data.ts
+
+Work Log:
+- Read audit-data.ts
+- Added question 6 (Maker-Checker principle) and question 7 (CCM vs periodic)
+- Updated worklog
+
+Stage Summary:
+- quizQuestions array now has 7 questions (ids 1-7)
+
+---
+Task ID: 5-a
+Agent: risk-flow-diagram-creator
+Task: Create RiskFlowDiagram component
+
+Work Log:
+- Read worklog.md to understand project context (4 previous cron rounds, stable app at 9/10 VLM polish, 15 audit components).
+- Read existing components for code style reference: framework-section.tsx (SOX dark slate box pattern), fraud-timeline.tsx (problem color configs, Framer Motion staggered entrance), methodology-glossary.tsx (Badge patterns, responsive grid), page.tsx (state management and composition).
+- Read audit-data.ts to confirm problem codes, log IDs, and descriptions: P1 (SoD: logs 3,4,6), P2 (PAM: logs 1,2), P3 (Override: logs 7,8).
+- Created `/home/z/my-project/src/components/audit/risk-flow-diagram.tsx` (~200 lines) with:
+  - "use client" directive, motion from framer-motion, Badge from @/components/ui/badge, cn() from @/lib/utils, lucide-react icons (ArrowRight, ShieldAlert, Skull, LockOpen, Link2, Lightbulb).
+  - Props: `{ revealed: boolean }` — returns null when revealed is false.
+  - Section header: Badge "Chaîne de vulnérabilités" with Link2 icon, title explaining causal linkage, descriptive text about prerequisite chain.
+  - Dark slate-900 background container (matching SOX box in framework-section.tsx), rounded-2xl, border-slate-900, with white text.
+  - 3 chain nodes (PAM P2 → SoD P1 → Override P3) displayed as white cards with color-coded left borders:
+    - P2 (rose): ShieldAlert icon, rose badge/border/bg/text, logs #1, #2
+    - P1 (amber): Skull icon, amber badge/border/bg/text, logs #3, #4, #6
+    - P3 (fuchsia): LockOpen icon, fuchsia badge/border/bg/text, logs #7, #8
+  - Each node card contains: problem code Badge (P2/P1/P3), icon + title row, one-line description, small numbered log ID badges.
+  - Spring-animated staggered entrance (scale: 0.85 → 1, delay per node: i * 0.15).
+  - Hover elevation on cards: hover:shadow-xl hover:-translate-y-1.
+  - Between each pair of nodes: gradient arrow (horizontal line on mobile, vertical on desktop) with bg-gradient-to-r from source node color to target node color, animated "PERMET" label (pulsing opacity animation, 2s cycle), and ArrowRight icon (rotated 90° on desktop).
+  - Responsive layout: flex-col items-center gap-4 on mobile, flex-row items-stretch gap-0 on md+ screens.
+  - Pedagogical note below the flow: dark slate-800 container with Lightbulb icon in emerald, title "Leçon clé : l'audit traque les chaînes causales, pas les symptômes isolés", detailed explanation with color-highlighted keywords (rose=PAM permet, amber=SoD permet, fuchsia=un seul maillon), emphasizing that breaking one link (PAM Vault + MFA) would have prevented the entire chain.
+- Lint passes clean (0 errors, 0 warnings).
+- Dev server stable (200 responses, no runtime errors from the new component).
+
+Stage Summary:
+- File created: risk-flow-diagram.tsx (NEW component, ~200 lines)
+- The component is self-contained and ready to be integrated into page.tsx — requires passing the `revealed` boolean prop.
+- No modifications to existing files were made (component is waiting to be wired up by a future agent).
