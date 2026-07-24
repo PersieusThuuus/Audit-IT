@@ -58,3 +58,61 @@ The current build is feature-complete and stable. Potential enhancements a futur
 - Add a comparison view "your flags vs auditor's expected flags" with a heatmap
 - Add internationalization (EN/FR toggle)
 - Add a backend API route to store anonymized student scores for a class leaderboard
+
+---
+Task ID: 2
+Agent: web-dev-reviewer (cron round 2)
+Task: QA the existing app via agent-browser + VLM, fix any visual/UX issues, and add new features per mandatory requirements (styling details + functionality).
+
+Work Log:
+- Read previous worklog to understand Round 1 state (functional, stable).
+- Opened the app in agent-browser; confirmed no console errors / no hydration issues.
+- Took full-page + hero screenshots and ran VLM (glm-5v-turbo) analysis on both the hero and the revealed-analysis state.
+- VLM identified concrete visual issues: neon title color, noisy grid, jarring card backgrounds, dense recommendations text, plain-text SoD matrix, disconnected dashboard cards.
+- Reviewed the recommended next steps from Round 1 worklog (PDF export, scenarios, persistence, timed mode, comparison view, i18n, leaderboard).
+
+Implemented Round 2 changes:
+
+A. Styling improvements (mandatory)
+- A1. Refactored audit-header.tsx: replaced neon emerald-300 with softer emerald-200/teal-200 gradient text; reduced grid opacity (0.07 → 0.04) and added radial mask for a cleaner "SaaS" look; halos softened; stats card now a cohesive rounded-2xl container with backdrop-blur; meta cards gain hover states and emerald icon tint.
+- A2. Refactored audit-analysis.tsx: each risk now has a severity-coded left border (rose=critical, amber=high, slate=medium) + matching icon + severity badge; recommendations became a numbered list (1..n) with bold action verb + detail sub-text; increased line-height; added a closing "Leçon clé de l'audit" pedagogical card.
+- A3. Unified investigation-panel.tsx into a single "Mission Control" container (one bordered card with top bar + two-pane body). Dashboard stats + reveal panel no longer feel like two disconnected designs.
+- A4. Built a real 2D SoD matrix in framework-section.tsx: rows = users (M.Dubois, M.Petit, Admin_IT), columns = 6 tasks (createVendor, editRib, enterInvoice, approvePayment, adminConfig, financialTx). Conflict cells render as red X badges, valid holds as green checks, missing as dashed cells. Below: explicit list of detected SoD conflicts + best-practice note.
+- A5. COSO mapping upgraded: each of the 5 components now has a health bar (broken=20%, weak=55%, ok=100%) + status icon (ShieldAlert/AlertOctagon/ShieldCheck) + status badge. Much more "compliance dashboard" feel.
+- Tightened section padding (py-12 → py-10 on comparison section) and improved text contrast across tables (slate-400 → slate-600 for IPs, modules, log IDs) per VLM feedback.
+
+B. New features (mandatory)
+- B1. NEW component comparison-heatmap.tsx: appears only after reveal. Shows every log with: your verdict (🚩 flagged / — ignored), the auditor's expected verdict, and a status badge (Détecté / Manqué / Faux positif / Correctement ignoré). Includes 4 metric cards (Rappel/sensibilité, Précision, Faux positifs, Manquées) + a 3-card pedagogical feedback block.
+- B2. localStorage persistence: full session state (flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted) saved under key `audit-lab-techfinance-v2` and restored on reload. Verified via reload test — 7 flags + revealed state + quiz answers all survived.
+- B3. Timed mode toggle: Switch in the Mission Control top bar. When ON, a timer starts on the first flag and stops on reveal; the elapsed time shows both in the hero stats card (with Clock icon) and inside the reveal panel. Toggle off resets the timer. Toast notifications on enable/disable.
+- B4. Export audit report: "Exporter" button downloads a structured JSON file (audit-lab-techfinance-{timestamp}.json) containing meta, investigation metrics (flagged logs, correct detections, false positives, missed, accuracy %, revealed, timed mode, elapsed), quiz state, and expected findings. Verified the downloaded file content.
+- Reset session button: clears all flags, hides analysis, resets timer, clears quiz answers, persists the cleared state.
+
+Verification Results (agent-browser + VLM):
+- ✅ Lint clean (`bun run lint` → 0 errors, 0 warnings). Used eslint-disable block for the legitimate localStorage hydration pattern.
+- ✅ Dev server stable (200 responses, no runtime errors, compiled in ~150ms).
+- ✅ No console errors / no hydration mismatches after refactor.
+- ✅ Hero VLM: "title color is a soft, professional mint green rather than a harsh neon" + "background is clean and well-organized".
+- ✅ Logs table contrast: 9/10 from VLM.
+- ✅ Constats section: 9/10 from VLM.
+- ✅ Full revealed page: 8/10 overall polish from VLM (improved from baseline).
+- ✅ Mobile (390px) fully responsive — no overflow, vertical stacking works.
+- ✅ Timed mode: verified timer counts up (00:03 after 3.5s), displays in header.
+- ✅ Export: JSON file downloaded with correct structure.
+- ✅ Persistence: reload restored 7 flags + revealed state + quiz answers.
+- ✅ Reset: cleared all state + persisted cleared state.
+- ✅ Quiz controlled-mode: 3/3 score still works with external state.
+
+Stage Summary:
+- Files modified: audit-header.tsx, audit-analysis.tsx, investigation-panel.tsx, framework-section.tsx, self-evaluation.tsx, audit-data.ts (added RiskSeverity, structured recommendations, 2D SoD matrix data), page.tsx (full state management refactor + localStorage + timer + export + reset + comparison heatmap wiring).
+- Files created: comparison-heatmap.tsx (NEW feature component).
+- The app is now significantly more polished (8-9/10 VLM ratings) and more pedagogically rich (comparison heatmap gives direct feedback on student accuracy).
+- All Round 1 functionality preserved; no regressions detected.
+
+Unresolved / Next steps (recommended for next cron round):
+- PDF export of the audit report (currently JSON only) — would require the pdf skill (ReportLab) or a print-stylesheet approach.
+- Additional audit scenarios (inventory cycle, revenue cycle, closing entries) as a selectable case library.
+- Internationalization (EN/FR toggle) — content is currently FR-only.
+- Backend API + Prisma to store anonymized class scores for a leaderboard (would need db schema + API route).
+- A "hint" system for struggling students (reveals one expected flag at a time, with a score penalty).
+- Audio narration of the auditor's analysis for accessibility.

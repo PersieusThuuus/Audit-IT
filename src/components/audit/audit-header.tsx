@@ -1,56 +1,75 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ShieldCheck, Building2, Calendar, FileSearch, ScrollText } from "lucide-react";
+import { ShieldCheck, Building2, Calendar, FileSearch, ScrollText, Clock, Flame } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface Props {
   flaggedCount: number;
   totalFindings: number;
+  timedMode: boolean;
+  elapsedSeconds: number;
 }
 
-export function AuditHeader({ flaggedCount, totalFindings }: Props) {
+function formatTime(s: number) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
+}
+
+export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSeconds }: Props) {
   const pct = totalFindings > 0 ? (flaggedCount / totalFindings) * 100 : 0;
 
   return (
-    <header className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white">
-      {/* Grille décorative */}
+    <header className="relative overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
+      {/* Background layers — subtle radial + soft grid */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950" />
       <div
-        className="absolute inset-0 opacity-[0.07]"
+        className="absolute inset-0 opacity-[0.04]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
+            "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+          maskImage:
+            "radial-gradient(ellipse at top right, black 30%, transparent 75%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse at top right, black 30%, transparent 75%)",
         }}
       />
-      {/* Halos */}
-      <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl" />
-      <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-emerald-400/10 blur-3xl" />
+      {/* Halos — soft mint, not neon */}
+      <div className="absolute -top-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-emerald-500/10 blur-3xl" />
+      <div className="absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-teal-400/5 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
+          className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="max-w-3xl">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <Badge className="border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/20">
+              <Badge className="border-emerald-400/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15">
                 <ShieldCheck className="mr-1 h-3 w-3" />
                 Audit Lab — Cas pratique
               </Badge>
-              <Badge variant="outline" className="border-white/20 text-slate-200">
+              <Badge variant="outline" className="border-white/15 bg-white/5 text-slate-300">
                 ITGC · SoD · PAM
               </Badge>
-              <Badge variant="outline" className="border-white/20 text-slate-200">
+              <Badge variant="outline" className="border-white/15 bg-white/5 text-slate-300">
                 SOX 404 · COSO
               </Badge>
+              {timedMode && (
+                <Badge className="border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/20">
+                  <Flame className="mr-1 h-3 w-3" />
+                  Mode chronométré
+                </Badge>
+              )}
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               Dossier d&apos;audit{" "}
-              <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-emerald-200 via-teal-200 to-emerald-100 bg-clip-text text-transparent">
                 TechFinance Corp
               </span>
             </h1>
@@ -61,27 +80,45 @@ export function AuditHeader({ flaggedCount, totalFindings }: Props) {
             </p>
           </div>
 
-          {/* Indicateur de progression */}
+          {/* Stats cluster — progress + timer in one cohesive card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="shrink-0 rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm lg:min-w-[220px]"
+            className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md lg:min-w-[260px]"
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Anomalies signalées
-            </p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-300">
-              {flaggedCount.toString().padStart(2, "0")}{" "}
-              <span className="text-lg text-slate-400">/ {totalFindings}</span>
-            </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"
-                initial={{ width: 0 }}
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.5 }}
-              />
+            <div className={timedMode ? "grid grid-cols-2 gap-3" : "block"}>
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  Anomalies signalées
+                </p>
+                <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-300">
+                  {flaggedCount.toString().padStart(2, "0")}{" "}
+                  <span className="text-base text-slate-500">/ {totalFindings}</span>
+                </p>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    transition={{ duration: 0.5 }}
+                  />
+                </div>
+              </div>
+              {timedMode && (
+                <div className="border-l border-white/10 pl-3">
+                  <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    Temps écoulé
+                  </p>
+                  <p className="mt-1 font-mono text-3xl font-bold tabular-nums text-amber-300">
+                    {formatTime(elapsedSeconds)}
+                  </p>
+                  <p className="mt-2 text-[10px] text-slate-500">
+                    Audit sous pression
+                  </p>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>
@@ -101,10 +138,10 @@ export function AuditHeader({ flaggedCount, totalFindings }: Props) {
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-lg border border-white/10 bg-white/5 p-3 backdrop-blur-sm"
+              className="group rounded-lg border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:border-white/20 hover:bg-white/[0.06]"
             >
               <div className="flex items-center gap-2 text-slate-400">
-                <item.icon className="h-3.5 w-3.5" />
+                <item.icon className="h-3.5 w-3.5 text-emerald-400/70" />
                 <span className="text-[11px] font-medium uppercase tracking-wider">
                   {item.label}
                 </span>
@@ -117,3 +154,4 @@ export function AuditHeader({ flaggedCount, totalFindings }: Props) {
     </header>
   );
 }
+

@@ -229,7 +229,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
                     <div className="text-sm text-slate-700">{log.action}</div>
 
                     {/* Module */}
-                    <div className="text-xs font-medium text-slate-500">
+                    <div className="text-xs font-medium text-slate-600">
                       {log.module}
                     </div>
 
@@ -240,7 +240,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
                           "font-mono text-xs",
                           log.ipSuspicious
                             ? "font-bold text-rose-600"
-                            : "text-slate-500"
+                            : "text-slate-600"
                         )}
                       >
                         {log.ip}

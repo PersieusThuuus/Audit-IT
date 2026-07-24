@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Check, X, RotateCcw, Trophy } from "lucide-react";
 import { type QuizQuestion } from "@/lib/audit-data";
@@ -10,11 +9,24 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   questions: QuizQuestion[];
+  // Controlled mode (persistence)
+  externalAnswers?: Record<number, number>;
+  externalSubmitted?: boolean;
+  onAnswer?: (qid: number, opt: number) => void;
+  onSubmit?: () => void;
+  onReset?: () => void;
 }
 
-export function SelfEvaluation({ questions }: Props) {
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [submitted, setSubmitted] = useState(false);
+export function SelfEvaluation({
+  questions,
+  externalAnswers,
+  externalSubmitted,
+  onAnswer,
+  onSubmit,
+  onReset,
+}: Props) {
+  const answers = externalAnswers ?? {};
+  const submitted = externalSubmitted ?? false;
 
   const score = questions.filter(
     (q) => answers[q.id] === q.correct
@@ -23,12 +35,11 @@ export function SelfEvaluation({ questions }: Props) {
 
   const handleSelect = (qid: number, opt: number) => {
     if (submitted) return;
-    setAnswers((prev) => ({ ...prev, [qid]: opt }));
+    onAnswer?.(qid, opt);
   };
 
   const reset = () => {
-    setAnswers({});
-    setSubmitted(false);
+    onReset?.();
   };
 
   const scoreColor =
@@ -191,7 +202,7 @@ export function SelfEvaluation({ questions }: Props) {
             <Button
               size="lg"
               disabled={!allAnswered}
-              onClick={() => setSubmitted(true)}
+              onClick={() => onSubmit?.()}
               className="bg-slate-900 text-white hover:bg-slate-800"
             >
               <Check className="mr-2 h-4 w-4" />

@@ -164,6 +164,8 @@ export const erpLogs: ErpLog[] = [
 // ---------------------------------------------------------------------------
 //  CONSTATS D'AUDIT
 // ---------------------------------------------------------------------------
+export type RiskSeverity = "critical" | "high" | "medium";
+
 export interface Constat {
   id: number;
   code: string;
@@ -172,9 +174,9 @@ export interface Constat {
   severity: Severity;
   logIds: number[];
   summary: string;
-  risks: { label: string; detail: string }[];
+  risks: { label: string; detail: string; severity: RiskSeverity }[];
   fraudType?: string;
-  recommendations: string[];
+  recommendations: { action: string; detail?: string }[];
   framework: "SoD" | "PAM" | "SOX/COSO";
 }
 
@@ -193,30 +195,54 @@ export const constats: Constat[] = [
         label: "Fraude au fournisseur fictif (ghost vendor)",
         detail:
           "Rien n'empêche M.Dubois de créer un fournisseur dont il contrôle le RIB, de saisir une fausse facture, puis de la payer lui-même. Schéma classique de détournement d'actifs.",
+        severity: "critical",
       },
       {
         label: "Auto-validation de factures",
         detail:
           "Sans contrôle Maker-Checker, aucune tierce personne ne vérifie la réalité du service rendu ou de la marchandise reçue.",
+        severity: "high",
       },
       {
         label: "Altération du référentiel fournisseurs",
         detail:
           "La création et la modification des données bancaires (RIB/IBAN) sont des tâches à très haut risque — elles doivent toujours être séparées de la saisie et du paiement.",
+        severity: "high",
       },
       {
         label: "Impact comptable",
         detail:
           "La charge est enregistrée à tort : surstatement des charges et passifs, résultat minoré, états financiers erronés.",
+        severity: "medium",
       },
     ],
     fraudType: "Asset misappropriation — détournement d'actifs via le cycle achats/fournisseurs (ACFE)",
     recommendations: [
-      "Instaurer une matrice d'incompatibilité des rôles (SoD Matrix) dans l'ERP, interdisant à un même utilisateur de cumuler : création fournisseur + saisie facture, saisie facture + validation paiement, création fournisseur + modification RIB.",
-      "Principe du « Maker-Checker » : toute création de fournisseur et tout paiement > seuil doivent être approuvés par un second validateur d'un service différent.",
-      "Revue périodique mensuelle du référentiel fournisseurs par un responsable indépendant, avec contrôle de cohérence RIB / raison sociale.",
-      "Rapprochement automatique bons de commande / bons de réception / factures (3-way matching).",
-      "Tests d'audit SoD trimestriels via un outil de revue des droits (Fastpath, Curina, AuditLCS).",
+      {
+        action: "Instaurer une matrice d'incompatibilité des rôles (SoD Matrix)",
+        detail:
+          "Interdire à un même utilisateur de cumuler : création fournisseur + saisie facture, saisie facture + validation paiement, création fournisseur + modification RIB.",
+      },
+      {
+        action: "Principe du « Maker-Checker »",
+        detail:
+          "Toute création de fournisseur et tout paiement > seuil doivent être approuvés par un second validateur d'un service différent.",
+      },
+      {
+        action: "Revue périodique mensuelle du référentiel fournisseurs",
+        detail:
+          "Par un responsable indépendant, avec contrôle de cohérence RIB / raison sociale.",
+      },
+      {
+        action: "Rapprochement automatique 3-way matching",
+        detail:
+          "Bons de commande / bons de réception / factures doivent être rapprochés automatiquement.",
+      },
+      {
+        action: "Tests d'audit SoD trimestriels",
+        detail:
+          "Via un outil de revue des droits (Fastpath, Curina, AuditLCS).",
+      },
     ],
     framework: "SoD",
   },
@@ -234,33 +260,69 @@ export const constats: Constat[] = [
         label: "Délégation abusive",
         detail:
           "Un administrateur peut s'attribuer ou attribuer à autrui des droits hors de son périmètre légitime, sans traçabilité ni contrôle.",
+        severity: "high",
       },
       {
         label: "Piratage / compromission de compte",
         detail:
           "Connexion nocturne + IP externe = pattern typique d'intrusion (MITRE ATT&CK — Valid Accounts, T1078). Le compte admin a pu être volé.",
+        severity: "critical",
       },
       {
         label: "Contournement de contrôle (control override)",
         detail:
           "En débloquant manuellement un paiement que le système avait bloqué, Admin_IT a neutralisé un contrôle clé — situation parmi les plus dangereuses en audit interne.",
+        severity: "critical",
       },
       {
         label: "Absence de séparation admin IT / métier",
         detail:
           "Un administrateur technique ne devrait jamais avoir la capacité d'intervenir sur des transactions financières.",
+        severity: "high",
       },
     ],
     recommendations: [
-      "Coffre-fort de comptes privilégiés (PAM Vault) : CyberArk, BeyondTrust, HashiCorp Vault. Mots de passe générés à la volée, jamais connus de l'utilisateur.",
-      "Accès « Just-In-Time » (JIT) : élévation de privilèges temporaire et limitée dans le temps, avec justification et approbation.",
-      "Authentification multifacteur (MFA) obligatoire pour tous les comptes à privilèges, idéalement par clé matérielle FIDO2.",
-      "Enregistrement de session (session recording) et relecture possible a posteriori.",
-      "Liste blanche d'IP (allowlist) pour l'accès aux consoles d'administration + interdiction des connexions externes hors VPN.",
-      "Alertes automatiques sur connexions hors heures ouvrées et sur toute modification de droits.",
-      "Principe des « 4 yeux » (dual control) : toute modification de droits à privilèges doit être approuvée par un second administrateur.",
-      "Revue trimestrielle des droits privilégiés par le RSSI (CISO) avec attestation formelle.",
-      "Séparation stricte admin IT / métier : un compte administrateur ne doit pas pouvoir modifier des transactions financières.",
+      {
+        action: "Coffre-fort de comptes privilégiés (PAM Vault)",
+        detail:
+          "CyberArk, BeyondTrust, HashiCorp Vault. Mots de passe générés à la volée, jamais connus de l'utilisateur.",
+      },
+      {
+        action: "Accès « Just-In-Time » (JIT)",
+        detail:
+          "Élévation de privilèges temporaire et limitée dans le temps, avec justification et approbation.",
+      },
+      {
+        action: "Authentification multifacteur (MFA) obligatoire",
+        detail:
+          "Pour tous les comptes à privilèges, idéalement par clé matérielle FIDO2.",
+      },
+      {
+        action: "Enregistrement de session (session recording)",
+        detail: "Et relecture possible a posteriori.",
+      },
+      {
+        action: "Liste blanche d'IP (allowlist) pour les consoles d'admin",
+        detail: "Interdiction des connexions externes hors VPN d'entreprise.",
+      },
+      {
+        action: "Alertes automatiques sur connexions hors heures",
+        detail: "Et sur toute modification de droits à privilèges.",
+      },
+      {
+        action: "Principe des « 4 yeux » (dual control)",
+        detail:
+          "Toute modification de droits à privilèges doit être approuvée par un second administrateur.",
+      },
+      {
+        action: "Revue trimestrielle des droits privilégiés par le RSSI",
+        detail: "Avec attestation formelle.",
+      },
+      {
+        action: "Séparation stricte admin IT / métier",
+        detail:
+          "Un compte administrateur ne doit pas pouvoir modifier des transactions financières.",
+      },
     ],
     framework: "PAM",
   },
@@ -278,29 +340,48 @@ export const constats: Constat[] = [
         label: "SOX Section 302",
         detail:
           "La direction doit certifier la fiabilité des états financiers. Les défauts de SoD et de PAM mettent en péril cette certification.",
+        severity: "high",
       },
       {
         label: "SOX Section 404",
         detail:
           "L'entreprise doit documenter, tester et certifier l'efficacité de ses contrôles internes sur le reporting financier (ICFR). L'auditeur externe émet une opinion indépendante.",
+        severity: "critical",
       },
       {
         label: "Deficiency vs Material Weakness",
         detail:
           "Le contournement manuel d'un contrôle clé (log #8) est une deficiency. S'il est récurrent, il devient une material weakness — exigence de disclosure publique.",
+        severity: "critical",
       },
       {
         label: "COSO — 5 composantes",
         detail:
           "Le cadre COSO est le référentiel reconnu par la SEC/PCAOB pour SOX 404. Nos constats touchent les 5 composantes (voir mapping ci-dessous).",
+        severity: "medium",
       },
     ],
     recommendations: [
-      "Intégrer les contrôles IT (ITGC + Application Controls) dans la portée de l'audit SOX annuel.",
-      "Cartographier les contrôles clés (key controls) sur les cycles financiers significatifs (achats, trésorerie, revenus, clôture).",
-      "Tester l'efficacité conceptionnelle (design) et opérationnelle (effectiveness) de chaque contrôle clé.",
-      "Documenter formellement les matrices de risques SoD et les revues de droits privilégiés comme preuves d'audit.",
-      "Mettre en place un programme de monitoring continu (continuous controls monitoring) pour détecter les contournements en temps réel.",
+      {
+        action: "Intégrer les contrôles IT dans la portée de l'audit SOX annuel",
+        detail: "ITGC + Application Controls.",
+      },
+      {
+        action: "Cartographier les contrôles clés (key controls)",
+        detail: "Sur les cycles financiers significatifs (achats, trésorerie, revenus, clôture).",
+      },
+      {
+        action: "Tester l'efficacité conceptionnelle (design) et opérationnelle (effectiveness)",
+        detail: "De chaque contrôle clé.",
+      },
+      {
+        action: "Documenter formellement les matrices SoD et les revues de droits privilégiés",
+        detail: "Comme preuves d'audit.",
+      },
+      {
+        action: "Mettre en place un monitoring continu (continuous controls monitoring)",
+        detail: "Pour détecter les contournements en temps réel.",
+      },
     ],
     framework: "SOX/COSO",
   },
@@ -390,6 +471,82 @@ export const sodConflicts: SodConflict[] = [
     present: true,
   },
 ];
+
+// ---------------------------------------------------------------------------
+//  MATRICE SoD 2D — rôles × tâches (vue "cartographie d'accès")
+// ---------------------------------------------------------------------------
+// Permet une visualisation en grille : quel utilisateur a quelle tâche,
+// et où sont les conflits (cumuls interdits).
+export type SodTaskKey =
+  | "createVendor"
+  | "editRib"
+  | "enterInvoice"
+  | "approvePayment"
+  | "adminConfig"
+  | "financialTx";
+
+export interface SodMatrixRow {
+  user: string;
+  department: string;
+  tasks: Record<SodTaskKey, boolean>;
+}
+
+export const sodTaskLabels: { key: SodTaskKey; label: string; short: string }[] = [
+  { key: "createVendor", label: "Création fournisseur", short: "Créer Fourn." },
+  { key: "editRib", label: "Modification RIB", short: "Modif RIB" },
+  { key: "enterInvoice", label: "Saisie facture", short: "Saisie Fact." },
+  { key: "approvePayment", label: "Validation paiement", short: "Valider Paiement" },
+  { key: "adminConfig", label: "Admin IT / Paramétrage", short: "Admin IT" },
+  { key: "financialTx", label: "Transaction financière", short: "Tx Financière" },
+];
+
+export const sodMatrixRows: SodMatrixRow[] = [
+  {
+    user: "M.Dubois",
+    department: "Comptabilité Fournisseurs",
+    tasks: {
+      createVendor: true,
+      editRib: true,
+      enterInvoice: true,
+      approvePayment: true,
+      adminConfig: false,
+      financialTx: false,
+    },
+  },
+  {
+    user: "M.Petit",
+    department: "Trésorerie",
+    tasks: {
+      createVendor: false,
+      editRib: false,
+      enterInvoice: false,
+      approvePayment: true,
+      adminConfig: false,
+      financialTx: true,
+    },
+  },
+  {
+    user: "Admin_IT",
+    department: "Direction Informatique",
+    tasks: {
+      createVendor: false,
+      editRib: false,
+      enterInvoice: false,
+      approvePayment: false,
+      adminConfig: true,
+      financialTx: true, // ⚠️ CONFLIT — admin IT ne doit pas toucher aux tx financières
+    },
+  },
+];
+
+// Couples de tâches mutuellement exclusives (conflits SoD)
+export const sodExclusivePairs: [SodTaskKey, SodTaskKey][] = [
+  ["createVendor", "enterInvoice"],
+  ["createVendor", "editRib"],
+  ["enterInvoice", "approvePayment"],
+  ["adminConfig", "financialTx"],
+];
+
 
 // ---------------------------------------------------------------------------
 //  QUIZ D'AUTO-ÉVALUATION

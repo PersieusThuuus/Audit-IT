@@ -8,9 +8,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   Skull,
-  ArrowRight,
+  AlertOctagon,
+  CircleAlert,
+  TrendingUp,
 } from "lucide-react";
-import { type Constat } from "@/lib/audit-data";
+import { type Constat, type RiskSeverity } from "@/lib/audit-data";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +56,36 @@ const severityConfig = {
     accent: "bg-slate-400",
   },
 } as const;
+
+const riskSeverityConfig: Record<
+  RiskSeverity,
+  { label: string; icon: typeof Skull; border: string; bg: string; dot: string; text: string }
+> = {
+  critical: {
+    label: "Critique",
+    icon: Skull,
+    border: "border-l-rose-500",
+    bg: "bg-rose-50/70",
+    dot: "bg-rose-500",
+    text: "text-rose-700",
+  },
+  high: {
+    label: "Élevé",
+    icon: AlertOctagon,
+    border: "border-l-amber-500",
+    bg: "bg-amber-50/70",
+    dot: "bg-amber-500",
+    text: "text-amber-700",
+  },
+  medium: {
+    label: "Moyen",
+    icon: CircleAlert,
+    border: "border-l-slate-400",
+    bg: "bg-slate-50",
+    dot: "bg-slate-400",
+    text: "text-slate-600",
+  },
+};
 
 export function AuditAnalysis({ constats, revealed }: Props) {
   return (
@@ -102,7 +134,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                     )}
                   >
                     {/* Bandeau d'en-tête */}
-                    <div className="flex flex-col gap-3 border-b border-slate-200/70 bg-white/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <div className="flex flex-col gap-3 border-b border-slate-200/70 bg-white/60 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
                       <div className="flex items-start gap-3">
                         <div
                           className={cn(
@@ -129,7 +161,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                           </h3>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                         <span className="text-xs text-slate-500">Logs liés :</span>
                         {c.logIds.map((id) => (
                           <span
@@ -145,15 +177,17 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                     <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
                       {/* Résumé + Risques */}
                       <div>
-                        <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-500">
+                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                           <AlertTriangle className="h-4 w-4" />
                           Synthèse &amp; risques
                         </h4>
-                        <p className="mt-2 text-sm text-slate-700">{c.summary}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                          {c.summary}
+                        </p>
 
                         {c.fraudType && (
                           <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-rose-700">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-700">
                               Type de fraude (classification ACFE)
                             </p>
                             <p className="mt-0.5 text-sm text-rose-900">
@@ -162,28 +196,56 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                           </div>
                         )}
 
-                        <ul className="mt-4 space-y-2.5">
-                          {c.risks.map((r, i) => (
-                            <li key={i} className="flex gap-2.5">
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
-                              <div>
-                                <p className="text-sm font-semibold text-slate-900">
-                                  {r.label}
+                        <ul className="mt-4 space-y-2">
+                          {c.risks.map((r, i) => {
+                            const rcfg = riskSeverityConfig[r.severity];
+                            const RIcon = rcfg.icon;
+                            return (
+                              <motion.li
+                                key={i}
+                                initial={{ opacity: 0, x: -8 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.3, delay: i * 0.05 }}
+                                className={cn(
+                                  "rounded-r-lg border-l-4 p-3",
+                                  rcfg.border,
+                                  rcfg.bg
+                                )}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-start gap-2">
+                                    <RIcon className={cn("mt-0.5 h-4 w-4 shrink-0", rcfg.text)} />
+                                    <p className="text-sm font-semibold text-slate-900">
+                                      {r.label}
+                                    </p>
+                                  </div>
+                                  <Badge
+                                    variant="outline"
+                                    className={cn(
+                                      "shrink-0 border-current/20 text-[10px]",
+                                      rcfg.text
+                                    )}
+                                  >
+                                    {rcfg.label}
+                                  </Badge>
+                                </div>
+                                <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-600">
+                                  {r.detail}
                                 </p>
-                                <p className="text-xs text-slate-600">{r.detail}</p>
-                              </div>
-                            </li>
-                          ))}
+                              </motion.li>
+                            );
+                          })}
                         </ul>
                       </div>
 
                       {/* Recommandations */}
                       <div>
-                        <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-700">
+                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
                           <CheckCircle2 className="h-4 w-4" />
                           Recommandations de contrôle
                         </h4>
-                        <ul className="mt-3 space-y-2">
+                        <ol className="mt-3 space-y-2">
                           {c.recommendations.map((rec, i) => (
                             <motion.li
                               key={i}
@@ -191,18 +253,54 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                               whileInView={{ opacity: 1, x: 0 }}
                               viewport={{ once: true }}
                               transition={{ duration: 0.3, delay: i * 0.05 }}
-                              className="flex items-start gap-2.5 rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5"
+                              className="group flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
                             >
-                              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                              <span className="text-sm text-slate-700">{rec}</span>
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[11px] font-bold text-white">
+                                {i + 1}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold leading-relaxed text-slate-900">
+                                  {rec.action}
+                                </p>
+                                {rec.detail && (
+                                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                                    {rec.detail}
+                                  </p>
+                                )}
+                              </div>
                             </motion.li>
                           ))}
-                        </ul>
+                        </ol>
                       </div>
                     </div>
                   </motion.article>
                 );
               })}
+
+              {/* Note pédagogique de clôture */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+                className="flex items-start gap-3 rounded-2xl border border-slate-300 bg-white p-5"
+              >
+                <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Leçon clé de l&apos;audit
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    En tant qu&apos;auditeur financier, tu n&apos;audites pas seulement
+                    les chiffres — tu audites le système qui les produit. Tes
+                    dossiers comporteront toujours deux volets complémentaires :{" "}
+                    <strong>ITGC</strong> (contrôles généraux IT — accès, changement,
+                    exploitation) et <strong>Application Controls</strong> (SoD,
+                    contrôles automatiques). Sans maîtrise de ces deux volets,
+                    aucune assurance d&apos;audit raisonnable ne peut être émise.
+                  </p>
+                </div>
+              </motion.div>
             </motion.div>
           ) : (
             <motion.div
