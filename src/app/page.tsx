@@ -12,17 +12,22 @@ import {
 import { AuditHeader } from "@/components/audit/audit-header";
 import { MissionBriefing } from "@/components/audit/mission-briefing";
 import { LogsTable } from "@/components/audit/logs-table";
+import { LogDetailDialog } from "@/components/audit/log-detail-dialog";
 import { InvestigationPanel } from "@/components/audit/investigation-panel";
+import { HintSystem } from "@/components/audit/hint-system";
 import { AuditAnalysis } from "@/components/audit/audit-analysis";
 import { ComparisonHeatmap } from "@/components/audit/comparison-heatmap";
+import { FraudTimeline } from "@/components/audit/fraud-timeline";
 import { FrameworkSection } from "@/components/audit/framework-section";
 import { SelfEvaluation } from "@/components/audit/self-evaluation";
 import { AuditFooter } from "@/components/audit/audit-footer";
+import { ScrollProgressBar, BackToTopButton } from "@/components/audit/scroll-utils";
 import { useToast } from "@/hooks/use-toast";
 
 // IDs attendus (anomalies réelles)
 const EXPECTED_FINDING_IDS = [1, 2, 3, 4, 6, 7, 8];
 const TOTAL_FINDINGS = EXPECTED_FINDING_IDS.length;
+const MAX_HINTS = 3;
 
 const STORAGE_KEY = "audit-lab-techfinance-v2";
 
@@ -33,6 +38,8 @@ interface PersistedState {
   elapsedSeconds: number;
   quizAnswers: Record<number, number>;
   quizSubmitted: boolean;
+  hintsUsed: number;
+  revealedHintIds: number[];
 }
 
 function loadState(): Partial<PersistedState> | null {
@@ -55,6 +62,9 @@ function saveState(state: PersistedState) {
   }
 }
 
+// Hint penalty: each hint reduces accuracy by 15%
+const HINT_PENALTY = 15;
+
 export default function Home() {
   const [flaggedIds, setFlaggedIds] = useState<number[]>([]);
   const [revealed, setRevealed] = useState(false);
@@ -62,12 +72,14 @@ export default function Home() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [revealedHintIds, setRevealedHintIds] = useState<number[]>([]);
+  const [detailLogId, setDetailLogId] = useState<number | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
-  // Hydrate from localStorage on mount.
-  // This is the canonical pattern for persisting client state across reloads
-  // in an SSR'd Next.js app — setState here is intentional and safe (runs once).
+  // Hydrate from localStorage on mount
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     const saved = loadState();
@@ -80,6 +92,9 @@ export default function Home() {
     if (saved.quizAnswers) setQuizAnswers(saved.quizAnswers);
     if (typeof saved.quizSubmitted === "boolean")
       setQuizSubmitted(saved.quizSubmitted);
+    if (typeof saved.hintsUsed === "number") setHintsUsed(saved.hintsUsed);
+    if (Array.isArray(saved.revealedHintIds))
+      setRevealedHintIds(saved.revealedHintIds);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -92,11 +107,12 @@ export default function Home() {
       elapsedSeconds,
       quizAnswers,
       quizSubmitted,
+      hintsUsed,
+      revealedHintIds,
     });
-  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted]);
+  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintsUsed, revealedHintIds]);
 
-  // Timer logic: starts when timedMode is ON and at least one flag exists;
-  // stops when revealed.
+  // Timer logic
   useEffect(() => {
     const shouldRun = timedMode && !revealed && flaggedIds.length > 0;
     if (shouldRun && !timerRef.current) {
@@ -119,6 +135,16 @@ export default function Home() {
     setFlaggedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
+  }, []);
+
+  const viewDetail = useCallback((id: number) => {
+    setDetailLogId(id);
+    setDetailOpen(true);
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    setDetailOpen(false);
+    setDetailLogId(null);
   }, []);
 
   const toggleReveal = useCallback(() => {
@@ -161,15 +187,43 @@ export default function Home() {
     setElapsedSeconds(0);
     setQuizAnswers({});
     setQuizSubmitted(false);
+    setHintsUsed(0);
+    setRevealedHintIds([]);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
     toast({
       title: "Session réinitialisée",
-      description: "Tous tes signalements et réponses ont été effacés.",
+      description: "Tous tes signalements, indices et réponses ont été effacés.",
     });
   }, [toast]);
+
+  // Hint system: reveal one unflagged expected ID at a time
+  const handleUseHint = useCallback(() => {
+    const allExpected = EXPECTED_FINDING_IDS;
+    const nextId = allExpected.find(
+      (id) => !flaggedIds.includes(id) && !revealedHintIds.includes(id)
+    );
+    if (!nextId || hintsUsed >= MAX_HINTS) return;
+
+    setHintsUsed((h) => h + 1);
+    setRevealedHintIds((prev) => [...prev, nextId]);
+
+    const log = erpLogs.find((l) => l.id === nextId);
+    const group = [
+      { code: "P1", ids: [3, 4, 6], label: "Conflit SoD" },
+      { code: "P2", ids: [1, 2], label: "Accès PAM suspect" },
+      { code: "P3", ids: [7, 8], label: "Contournement" },
+    ].find((g) => g.ids.includes(nextId));
+
+    toast({
+      title: `Indice #${hintsUsed + 1} : regarde le log #${nextId}`,
+      description: `Le problème ${group?.code} (${group?.label}) est lié à l'événement à ${log?.time}. Ta précision baisse de ${HINT_PENALTY}%.`,
+    });
+  }, [flaggedIds, revealedHintIds, hintsUsed, toast]);
+
+  const hintPenalty = hintsUsed * HINT_PENALTY;
 
   const handleExport = useCallback(() => {
     const correct = flaggedIds.filter((id) =>
@@ -181,10 +235,11 @@ export default function Home() {
     const missed = EXPECTED_FINDING_IDS.filter(
       (id) => !flaggedIds.includes(id)
     ).length;
-    const accuracy =
+    const rawAccuracy =
       correct + falsePositives > 0
         ? Math.round((correct / (correct + falsePositives)) * 100)
         : 0;
+    const accuracy = Math.max(0, rawAccuracy - hintPenalty);
 
     const report = {
       meta: {
@@ -200,7 +255,10 @@ export default function Home() {
         correctDetections: correct,
         falsePositives,
         missed,
-        accuracyPct: accuracy,
+        rawAccuracyPct: rawAccuracy,
+        hintPenaltyPct: hintPenalty,
+        finalAccuracyPct: accuracy,
+        hintsUsed,
         revealed,
         timedMode,
         elapsedSeconds,
@@ -234,10 +292,8 @@ export default function Home() {
       title: "Rapport d'audit exporté",
       description: "Le fichier JSON a été téléchargé.",
     });
-  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, toast]);
+  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintPenalty, hintsUsed, toast]);
 
-  // Sync quiz state up from child (the quiz manages its own answers but we
-  // also persist them via the parent).
   const handleQuizChange = useCallback(
     (qid: number, opt: number) => {
       setQuizAnswers((prev) => ({ ...prev, [qid]: opt }));
@@ -252,8 +308,14 @@ export default function Home() {
     setQuizSubmitted(false);
   }, []);
 
+  const detailLog = detailLogId
+    ? erpLogs.find((l) => l.id === detailLogId)
+    : null;
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <ScrollProgressBar />
+
       <AuditHeader
         flaggedCount={flaggedIds.length}
         totalFindings={TOTAL_FINDINGS}
@@ -268,6 +330,14 @@ export default function Home() {
           logs={erpLogs}
           flaggedIds={flaggedIds}
           onToggleFlag={toggleFlag}
+          onViewDetail={viewDetail}
+          revealed={revealed}
+        />
+
+        <LogDetailDialog
+          log={detailLog ?? null}
+          open={detailOpen}
+          onClose={closeDetail}
           revealed={revealed}
         />
 
@@ -277,18 +347,25 @@ export default function Home() {
           revealed={revealed}
           timedMode={timedMode}
           elapsedSeconds={elapsedSeconds}
+          hintPenalty={hintPenalty}
+          hintsUsed={hintsUsed}
+          revealedHintIds={revealedHintIds}
           onToggleReveal={toggleReveal}
           onToggleTimedMode={toggleTimedMode}
           onReset={handleReset}
           onExport={handleExport}
+          onUseHint={handleUseHint}
         />
 
         <AuditAnalysis constats={constats} revealed={revealed} />
+
+        <FraudTimeline revealed={revealed} />
 
         <ComparisonHeatmap
           logs={erpLogs}
           flaggedIds={flaggedIds}
           revealed={revealed}
+          hintPenalty={hintPenalty}
         />
 
         {revealed && (
@@ -312,6 +389,7 @@ export default function Home() {
       </main>
 
       <AuditFooter />
+      <BackToTopButton />
     </div>
   );
 }

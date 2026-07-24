@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   Search,
   RotateCcw,
+  Eye,
 } from "lucide-react";
 import { type ErpLog, type Severity } from "@/lib/audit-data";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ interface Props {
   logs: ErpLog[];
   flaggedIds: number[];
   onToggleFlag: (id: number) => void;
+  onViewDetail: (id: number) => void;
   revealed: boolean;
 }
 
@@ -55,7 +57,7 @@ const problemLabels: Record<string, { short: string; color: string }> = {
   override: { short: "Override", color: "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200" },
 };
 
-export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
+export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, revealed }: Props) {
   const [query, setQuery] = useState("");
   const [onlyFlagged, setOnlyFlagged] = useState(false);
 
@@ -138,7 +140,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
         {/* Tableau */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {/* En-tête colonnes */}
-          <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_44px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
+          <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
             <div className="text-center">#</div>
             <div className="flex items-center gap-1">
               <Clock className="h-3 w-3" /> Heure
@@ -156,7 +158,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
             <div className="flex items-center gap-1">
               <Globe className="h-3 w-3" /> Adresse IP
             </div>
-            <div />
+            <div className="text-right">Actions</div>
           </div>
 
           {/* Lignes */}
@@ -175,7 +177,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
                     exit={{ opacity: 0, height: 0 }}
                     onClick={() => onToggleFlag(log.id)}
                     className={cn(
-                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_44px] lg:items-center lg:gap-3",
+                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
                       sev.row,
                       flagged && "ring-2 ring-inset ring-emerald-400/60",
                       isCritical &&
@@ -250,8 +252,26 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
                       )}
                     </div>
 
-                    {/* Bouton flag */}
-                    <div className="flex justify-end">
+                    {/* Actions: view detail + flag */}
+                    <div className="flex items-center justify-end gap-1">
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onViewDetail(log.id);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.stopPropagation();
+                            onViewDetail(log.id);
+                          }
+                        }}
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 transition-all hover:border-slate-300 hover:text-slate-600 hover:bg-slate-50"
+                        title="Voir les détails"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </span>
                       <span
                         className={cn(
                           "flex h-7 w-7 items-center justify-center rounded-md border transition-all",
@@ -296,6 +316,9 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, revealed }: Props) {
           </span>
           <span className="flex items-center gap-1.5">
             <AlertTriangle className="h-3 w-3 text-rose-500" /> IP inhabituelle
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Eye className="h-3 w-3 text-slate-500" /> Voir détails
           </span>
         </div>
       </div>

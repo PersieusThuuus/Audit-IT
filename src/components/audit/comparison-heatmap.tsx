@@ -17,6 +17,7 @@ interface Props {
   logs: ErpLog[];
   flaggedIds: number[];
   revealed: boolean;
+  hintPenalty: number;
 }
 
 const expectedIds = [1, 2, 3, 4, 6, 7, 8];
@@ -80,7 +81,7 @@ const statusConfig: Record<
   },
 };
 
-export function ComparisonHeatmap({ logs, flaggedIds, revealed }: Props) {
+export function ComparisonHeatmap({ logs, flaggedIds, revealed, hintPenalty }: Props) {
   if (!revealed) return null;
 
   // Stats agrégées
@@ -102,10 +103,11 @@ export function ComparisonHeatmap({ logs, flaggedIds, revealed }: Props) {
 
   const totalExpected = expectedIds.length;
   const recall = totalExpected > 0 ? Math.round((stats.hit / totalExpected) * 100) : 0;
-  const precision =
+  const rawPrecision =
     stats.hit + stats.falsePositive > 0
       ? Math.round((stats.hit / (stats.hit + stats.falsePositive)) * 100)
       : 0;
+  const precision = Math.max(0, rawPrecision - hintPenalty);
 
   return (
     <motion.section
@@ -142,7 +144,7 @@ export function ComparisonHeatmap({ logs, flaggedIds, revealed }: Props) {
           <MetricCard
             label="Précision"
             value={`${precision}%`}
-            sub={`${stats.hit} justes / ${stats.hit + stats.falsePositive} signalés`}
+            sub={`${stats.hit} justes / ${stats.hit + stats.falsePositive} signalés${hintPenalty > 0 ? ` (-${hintPenalty}% indices)` : ""}`}
             color="emerald"
             icon={Crosshair}
           />

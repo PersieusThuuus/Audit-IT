@@ -116,3 +116,63 @@ Unresolved / Next steps (recommended for next cron round):
 - Backend API + Prisma to store anonymized class scores for a leaderboard (would need db schema + API route).
 - A "hint" system for struggling students (reveals one expected flag at a time, with a score penalty).
 - Audio narration of the auditor's analysis for accessibility.
+
+---
+Task ID: 3
+Agent: web-dev-reviewer (cron round 3)
+Task: QA via agent-browser + VLM, add new features (hint system, detail dialog, fraud timeline) and improve styling (scroll progress bar, back-to-top, micro-interactions).
+
+Work Log:
+- Read worklog from Round 2 (stable, 8-9/10 VLM, no bugs).
+- QA testing with agent-browser: confirmed no console errors, no hydration issues, all interactive flows working.
+- Ran VLM on hero (9/10 hero, soft mint title, clean background) and constat cards (9/10). VLM suggested: pulsing severity indicators, progressive disclosure hover effects, status indicators, "Start Analysis" CTA.
+- Identified 3 high-value new features: hint system, log detail dialog, fraud timeline visualization.
+- Also identified styling additions: scroll progress bar, back-to-top button.
+
+Implemented Round 3 changes:
+
+A. Styling improvements (mandatory)
+- Created scroll-utils.tsx: ScrollProgressBar (thin emerald gradient bar at page top tracking scroll position) and BackToTopButton (floating rounded-full button appearing after 600px scroll, smooth scroll to top).
+- Updated logs-table.tsx: added Eye icon per row (action column expanded from 44px to 80px) to open log detail dialog; added "Voir détails" legend item.
+
+B. New features (mandatory)
+- B1. NEW component hint-system.tsx: "Système d'indices" embedded in Mission Control (LEFT pane, below problem groups). Shows revealed hints as amber/rose/fuchsia cards with P1/P2/P3 codes + "Signalé" / "Non signalé" badges. Button "Utiliser un indice (N restant) -15% précision". Max 3 hints. Each hint reveals the first unflagged expected ID via toast. Accuracy penalty: -15% per hint. After reveal, hint system hides.
+- B2. NEW component log-detail-dialog.tsx: shadcn Dialog showing full structured log details (time, user, department, module, IP with badges for after-hours/IP suspicious). Before reveal: raw data + "Révèle l'analyse pour voir la note de l'auditeur". After reveal: colored left-border card with auditorNote (severity-coded).
+- B3. NEW component fraud-timeline.tsx: visual CSS timeline with vertical line + timeline dots (color-coded by problem: rose=PAM, amber=SoD, fuchsia=Override, emerald=System). 7 entries chronologically (03:00 → 10:40). Hover elevation + shadow on cards. Closing pedagogical note about chain of vulnerabilities.
+- Page state updated: added hintsUsed, revealedHintIds, detailLogId, detailOpen states. All persisted in localStorage. handleUseHint reveals one unflagged expected ID with toast. hintPenalty = hintsUsed * 15 applied to accuracy in investigation panel, comparison heatmap, and export.
+- InvestigationPanel updated: accepts hintsUsed, revealedHintIds, hintPenalty, onUseHint props. Accuracy display now shows "(-X% indices)" when hints used. HintSystem rendered below problem groups with border separator.
+- ComparisonHeatmap updated: accepts hintPenalty, applies to precision metric.
+- Export JSON updated: includes rawAccuracyPct, hintPenaltyPct, finalAccuracyPct, hintsUsed.
+- Reset clears hintsUsed + revealedHintIds.
+- LogsTable grid updated: column widths changed (flag 44px → actions 80px). Header shows "Actions" label.
+
+Verification Results:
+- ✅ Lint clean (0 errors, 0 warnings).
+- ✅ Dev server stable (200 responses).
+- ✅ No console errors / no hydration issues.
+- ✅ Hint system: clicked "Utiliser un indice" → toast "Indice #1 : regarde le log #1" appeared correctly. Button shows "(2 restant)". Hint cards rendered with P2/PAM badge + "Non signalé" status.
+- ✅ Log detail dialog: clicked Eye icon → dialog opens showing all fields + "Hors heures" badge + "IP inhabituelle" badge. Before reveal: shows "Révèle l'analyse pour voir la note de l'auditeur senior".
+- ✅ Fraud timeline: all 7 chronological entries present (03:00 through 10:40). PAM/SoD/Override/System color coding visible.
+- ✅ Scroll progress bar: gradient bar present at top of page.
+- ✅ Back-to-top button: appears after scrolling past threshold.
+- ✅ Accuracy penalty: "(-15% indices)" shown in Mission Control precision badge.
+- ✅ Export: JSON includes hint penalty metrics.
+- ✅ Persistence: hintsUsed + revealedHintIds survive reload (localStorage).
+- ✅ Reset: clears hints.
+- ✅ VLM overall: 9/10. "The single most impressive feature is the chronological fraud timeline." Suggested mobile table responsiveness as remaining issue (expected for dense data on 390px).
+
+Stage Summary:
+- Files created: hint-system.tsx, log-detail-dialog.tsx, fraud-timeline.tsx, scroll-utils.tsx.
+- Files modified: investigation-panel.tsx (hint system integration + hintPenalty in accuracy), comparison-heatmap.tsx (hintPenalty in precision), logs-table.tsx (Eye icon + actions column), page.tsx (full state management for hints + detail dialog + scroll utils + fraud timeline).
+- App now at 9/10 VLM polish. Fraud timeline rated "most impressive feature".
+- Pedagogical depth significantly enhanced: hint system helps struggling students; detail dialog makes individual logs explorable; fraud timeline shows the chronological story.
+
+Unresolved / Next steps (for next cron round):
+- Mobile table responsiveness: dense data tables (SoD matrix, comparison heatmap) require horizontal scrolling on small screens. Could add touch-friendly scroll indicators or responsive card-based alternatives.
+- PDF export (using pdf skill) — currently JSON only.
+- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+- Internationalization (EN/FR toggle).
+- Backend API + Prisma leaderboard for class scores.
+- Audio narration of auditor's analysis for accessibility.
+- "Pulse" animation on critical unflagged log rows to hint at suspiciousness.
+- Hover elevation transitions on constat cards and timeline entries.

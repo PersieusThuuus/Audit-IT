@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { HintSystem } from "@/components/audit/hint-system";
 
 interface Props {
   flaggedIds: number[];
@@ -25,10 +26,14 @@ interface Props {
   revealed: boolean;
   timedMode: boolean;
   elapsedSeconds: number;
+  hintPenalty: number;
+  hintsUsed: number;
+  revealedHintIds: number[];
   onToggleReveal: () => void;
   onToggleTimedMode: () => void;
   onReset: () => void;
   onExport: () => void;
+  onUseHint: () => void;
 }
 
 // IDs attendus par "problème" (ce que l'auditeur considère comme signalements corrects)
@@ -44,10 +49,14 @@ export function InvestigationPanel({
   revealed,
   timedMode,
   elapsedSeconds,
+  hintPenalty,
+  hintsUsed,
+  revealedHintIds,
   onToggleReveal,
   onToggleTimedMode,
   onReset,
   onExport,
+  onUseHint,
 }: Props) {
   const allExpected = problemGroups.flatMap((g) => g.ids);
   const correctFlags = flaggedIds.filter((id) => allExpected.includes(id)).length;
@@ -55,10 +64,11 @@ export function InvestigationPanel({
     (id) => !allExpected.includes(id)
   ).length;
   const missed = allExpected.filter((id) => !flaggedIds.includes(id)).length;
-  const accuracy =
+  const rawAccuracy =
     correctFlags + falsePositives > 0
       ? Math.round((correctFlags / (correctFlags + falsePositives)) * 100)
       : 0;
+  const accuracy = Math.max(0, rawAccuracy - hintPenalty);
 
   return (
     <section id="investigation" className="scroll-mt-20 border-t border-slate-200 bg-white">
@@ -141,7 +151,7 @@ export function InvestigationPanel({
                   variant="outline"
                   className="border-slate-200 bg-slate-50 text-slate-600"
                 >
-                  Précision : {accuracy}%
+                  Précision : {accuracy}%{hintPenalty > 0 && <span className="ml-1 text-amber-600">(-{hintPenalty}% indices)</span>}
                 </Badge>
               </div>
 
@@ -237,6 +247,18 @@ export function InvestigationPanel({
                 plusieurs logs liés. Réfléchis au <em>scénario</em> derrière chaque
                 groupe d&apos;événements.
               </p>
+
+              {/* Hint system */}
+              <div className="mt-4 border-t border-slate-200 pt-4">
+                <HintSystem
+                  flaggedIds={flaggedIds}
+                  revealed={revealed}
+                  hintsUsed={hintsUsed}
+                  maxHints={3}
+                  revealedHintIds={revealedHintIds}
+                  onUseHint={onUseHint}
+                />
+              </div>
             </div>
 
             {/* RIGHT — Reveal action */}
