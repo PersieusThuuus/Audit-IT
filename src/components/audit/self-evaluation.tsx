@@ -66,7 +66,7 @@ export function SelfEvaluation({
             Teste ta compréhension
           </h2>
           <p className="mt-2 text-slate-600">
-            3 questions pour ancrer les concepts clés de ce cas d&apos;audit.
+            {questions.length} questions pour ancrer les concepts clés de ce cas d&apos;audit.
           </p>
         </div>
 

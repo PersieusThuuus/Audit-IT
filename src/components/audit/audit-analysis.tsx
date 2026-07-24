@@ -128,7 +128,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                     viewport={{ once: true, margin: "-60px" }}
                     transition={{ duration: 0.5, delay: idx * 0.1 }}
                     className={cn(
-                      "overflow-hidden rounded-2xl border bg-gradient-to-br to-white shadow-sm",
+                      "overflow-hidden rounded-2xl border bg-gradient-to-br to-white shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5",
                       cfg.border,
                       cfg.bg
                     )}

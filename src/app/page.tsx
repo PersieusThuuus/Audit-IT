@@ -22,6 +22,8 @@ import { FrameworkSection } from "@/components/audit/framework-section";
 import { SelfEvaluation } from "@/components/audit/self-evaluation";
 import { AuditFooter } from "@/components/audit/audit-footer";
 import { ScrollProgressBar, BackToTopButton } from "@/components/audit/scroll-utils";
+import { CelebrationOverlay } from "@/components/audit/celebration-overlay";
+import { MethodologyGlossary } from "@/components/audit/methodology-glossary";
 import { useToast } from "@/hooks/use-toast";
 
 // IDs attendus (anomalies réelles)
@@ -146,6 +148,30 @@ export default function Home() {
     setDetailOpen(false);
     setDetailLogId(null);
   }, []);
+
+  // ── Keyboard shortcuts ───────────────────────────────────────────────
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Keys 1–0 toggle flag for log IDs 1–10
+      if (!revealed && !detailOpen) {
+        const keyMap: Record<string, number> = {
+          "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
+          "6": 6, "7": 7, "8": 8, "9": 9, "0": 10,
+        };
+        const id = keyMap[e.key];
+        if (id !== undefined) {
+          e.preventDefault();
+          toggleFlag(id);
+        }
+      }
+      // Escape closes detail dialog
+      if (e.key === "Escape" && detailOpen) {
+        closeDetail();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [revealed, detailOpen, toggleFlag, closeDetail]);
 
   const toggleReveal = useCallback(() => {
     setRevealed((v) => {
@@ -312,6 +338,21 @@ export default function Home() {
     ? erpLogs.find((l) => l.id === detailLogId)
     : null;
 
+  // ── Perfect detection check (all 7 expected flagged before reveal) ───
+  const correctFlags = flaggedIds.filter((id) =>
+    EXPECTED_FINDING_IDS.includes(id)
+  ).length;
+  const falsePositives = flaggedIds.filter(
+    (id) => !EXPECTED_FINDING_IDS.includes(id)
+  ).length;
+  const rawAccuracy =
+    correctFlags + falsePositives > 0
+      ? Math.round((correctFlags / (correctFlags + falsePositives)) * 100)
+      : 0;
+  const accuracy = Math.max(0, rawAccuracy - hintPenalty);
+  const perfectDetection =
+    !revealed && correctFlags === TOTAL_FINDINGS && falsePositives === 0;
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <ScrollProgressBar />
@@ -376,6 +417,8 @@ export default function Home() {
           />
         )}
 
+        <MethodologyGlossary revealed={revealed} />
+
         {revealed && (
           <SelfEvaluation
             questions={quizQuestions}
@@ -390,6 +433,14 @@ export default function Home() {
 
       <AuditFooter />
       <BackToTopButton />
+
+      {/* Celebration overlay for perfect detection */}
+      <CelebrationOverlay
+        perfectDetection={perfectDetection}
+        accuracy={accuracy}
+        correctFlags={correctFlags}
+        totalExpected={TOTAL_FINDINGS}
+      />
     </div>
   );
 }

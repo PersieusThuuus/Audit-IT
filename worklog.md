@@ -176,3 +176,121 @@ Unresolved / Next steps (for next cron round):
 - Audio narration of auditor's analysis for accessibility.
 - "Pulse" animation on critical unflagged log rows to hint at suspiciousness.
 - Hover elevation transitions on constat cards and timeline entries.
+
+---
+Task ID: 4-a
+Agent: celebration-overlay-creator
+Task: Create CelebrationOverlay component for perfect detection celebration animation.
+
+Work Log:
+- Read worklog to understand project context (Audit Lab — TechFinance Corp, 7 expected anomaly flags across 3 problem groups).
+- Read existing components (investigation-panel.tsx, page.tsx) to understand the state management pattern and code style.
+- Created `/home/z/my-project/src/components/audit/celebration-overlay.tsx` with:
+  - Canvas-based confetti particle system (120 particles, 5 colors: emerald, amber, rose, teal, white)
+  - 3 particle shapes (rect, circle, strip) with randomized sizes, fall speeds, drift, rotation
+  - Particles start above viewport and rain down, fading out below 80% screen height
+  - Centered modal overlay with Trophy icon (lucide-react), title "Investigation complète ! 🎉", subtext about flagging all anomalies, and two stat cards (anomalies + accuracy)
+  - Framer Motion animations: backdrop fade-in, modal spring entrance (scale + opacity), staggered text/icon reveals
+  - Auto-dismiss after 5 seconds or on backdrop click
+  - sessionStorage flag (`audit-lab-celebration-dismissed`) to prevent re-trigger on re-render
+  - `dismissed` state initialized as true, checked against sessionStorage on mount (eslint-disable block for legitimate hydration pattern, matching page.tsx convention)
+  - Props: `{ perfectDetection: boolean; accuracy: number; correctFlags: number; totalExpected: number }`
+  - Responsive design (mx-4, sm:text-3xl, sm:p-8)
+  - Proper ARIA attributes (dialog, aria-modal, aria-label, aria-hidden on canvas)
+  - Stop propagation on modal card click to prevent accidental dismissal
+  - Window resize handler for canvas dimensions
+  - Cleanup of animation frames, timers, and canvas on dismiss/unmount
+- Lint passes clean (0 errors, 0 warnings).
+- Dev server stable (200 responses, no runtime errors).
+
+Stage Summary:
+- File created: celebration-overlay.tsx (NEW component, ~350 lines)
+- The component is ready to be integrated into page.tsx — requires passing `perfectDetection` (computed as: all 7 expected IDs flagged AND not yet revealed), `accuracy`, `correctFlags`, `totalExpected` props.
+- No modifications to existing files were made (component is self-contained and waiting to be wired up).
+
+---
+Task ID: 4-b
+Agent: methodology-glossary-creator
+Task: Create "Audit Methodology Glossary" component for the Audit Lab — TechFinance Corp project.
+
+Work Log:
+- Read worklog.md to understand project context (3 previous cron rounds, stable app at 9/10 VLM polish).
+- Read existing components (framework-section.tsx, badge.tsx, card.tsx) to match code style: Framer Motion whileInView, Badge variant="outline" with custom className, cn() utility for conditional styles.
+- Created `/home/z/my-project/src/components/audit/methodology-glossary.tsx` with:
+  - "use client" directive for Framer Motion compatibility.
+  - Props: `{ revealed: boolean }` — component returns null when revealed is false.
+  - Section header: Badge "Référentiel" with BookOpen icon, title "Méthodologie d'audit — Glossaire des concepts clés", descriptive text.
+  - 12 glossary entries covering all required terms (SoD, PAM, ITGC, ICFR, Maker-Checker, 3-Way Matching, Ghost Vendor, Key Control, Material Weakness, MITRE ATT&CK T1078, COSO Framework, SOX).
+  - Each entry has: appropriate lucide-react icon (ShieldHalf, KeyRound, Settings, FileCheck, Users, ArrowLeftRight, Ghost, Star, AlertTriangle, Bug, LayoutGrid, Scale), acronym display, full term name, category Badge, short definition in French.
+  - 4 colour-coded categories with distinct themes:
+    - SoD/Contrôles → amber (badge, icon bg, card border)
+    - PAM/Accès → rose
+    - SOX/COSO/Référentiels → purple
+    - Fraude → fuchsia
+  - Responsive grid: 1 column (mobile), 2 columns (sm), 3 columns (lg).
+  - Card hover effects: hover:shadow-md hover:-translate-y-0.5 transition-all.
+  - Framer Motion staggered entrance animation: whileInView with 0.06s delay per card.
+  - Header also animates with whileInView fade-up.
+  - Section uses bg-slate-50/40 background with border-t for visual separation.
+- Lint passes clean (0 errors, 0 warnings).
+- Dev server stable (200 responses, no runtime errors).
+
+Stage Summary:
+- File created: methodology-glossary.tsx (NEW component, ~190 lines)
+- The component is self-contained and ready to be integrated into page.tsx — requires passing the `revealed` boolean prop.
+- No modifications to existing files were made.
+
+---
+Task ID: 4
+Agent: web-dev-reviewer (cron round 4)
+Task: QA via agent-browser, add new features (celebration overlay, methodology glossary, keyboard shortcuts, more quiz questions) and improve styling (pulse animation on unflagged critical rows, hover micro-animations, enhanced footer, keyboard shortcut hints).
+
+Work Log:
+- Read worklog from Round 3 (stable, 9/10 VLM, fraud timeline rated "most impressive feature").
+- QA testing with agent-browser: confirmed no console errors, no hydration issues, all interactive flows working. Hero, flagged state, revealed state all render correctly.
+- Read all 13 component files to assess current styling and identify enhancement opportunities.
+- Lint clean (0 errors, 0 warnings) from Round 3.
+
+Implemented Round 4 changes:
+
+A. Styling improvements (mandatory)
+- A1. Added CSS keyframe animation `animate-pulse-subtle` in globals.css: subtle background-color pulse (transparent → slight rose tint → transparent) on a 3s cycle. Applied to unflagged critical log rows before reveal (`shouldPulse = !revealed && isCritical && !flagged`). Gives a gentle hint to students about suspicious rows without revealing the answer.
+- A2. Added custom scrollbar styling in globals.css for `.custom-scrollbar` containers (thin 6px scrollbar with rounded corners, semi-transparent thumb).
+- A3. Enhanced audit-analysis.tsx: constat cards now have hover micro-animations (`hover:shadow-md hover:-translate-y-0.5 transition-all duration-200`). Cards lift slightly on hover for a more tactile feel.
+- A4. Enhanced audit-footer.tsx: gradient background (`from-slate-900 via-slate-900 to-slate-950`), larger icon in emerald container, "TechFinance Corp" subtitle badge, longer descriptive text, emerald-colored section headings, hover transitions on list items (`hover:text-slate-200`), Heart icon with "Made for audit students" tagline, increased padding (py-10), added PCAOB Standards reference.
+- A5. Updated logs-table.tsx legend: added keyboard shortcut hint (`kbd 1–0 Raccourcis clavier`) that appears only before reveal, styled as a bordered badge with monospace font.
+
+B. New features (mandatory)
+- B1. NEW component celebration-overlay.tsx (created by subagent): Canvas-based confetti particle system (120 particles, 5 colors, 3 shapes). Spring-animated modal with Trophy icon, title "Investigation complète ! 🎉", subtext, and stat cards (anomalies + precision). Auto-dismisses after 5 seconds or on backdrop click. sessionStorage flag prevents re-trigger. Triggered when `perfectDetection = !revealed && correctFlags === TOTAL_FINDINGS && falsePositives === 0`.
+- B2. NEW component methodology-glossary.tsx (created by subagent): 12 glossary entries (SoD, PAM, ITGC, ICFR, Maker-Checker, 3-Way Matching, Ghost Vendor, Key Control, Material Weakness, MITRE ATT&CK T1078, COSO Framework, SOX). Color-coded by 4 categories (amber=SoD/Controls, rose=PAM/Access, purple=SOX/COSO/Frameworks, fuchsia=Fraud). Responsive grid (1→2→3 cols). Staggered Framer Motion entrance. Hover elevation effects. Only renders after reveal.
+- B3. Keyboard shortcuts: keys 1–0 toggle flag on corresponding log IDs 1–10. Escape closes detail dialog. Shortcuts disabled after reveal and during detail dialog. useEffect with proper dependency array placed after toggleFlag and closeDetail declarations (lint compliance).
+- B4. Expanded quiz from 3 to 5 questions: added Q4 (SOX deficiency vs material weakness distinction) and Q5 (ITGC access controls for PAM problem). Both are pedagogically deep questions testing framework understanding. Updated self-evaluation.tsx to dynamically show question count (`{questions.length} questions`).
+- B5. Perfect detection logic in page.tsx: computes correctFlags, falsePositives, rawAccuracy, accuracy, and perfectDetection flag. Passed to CelebrationOverlay component.
+- B6. Wired MethodologyGlossary into page.tsx between FrameworkSection and SelfEvaluation sections.
+
+Verification Results:
+- ✅ Lint clean (0 errors, 0 warnings after fixing keyboard shortcut useEffect ordering).
+- ✅ Dev server stable (200 responses).
+- ✅ No console errors / no hydration issues.
+- ✅ Keyboard shortcuts: pressing keys 1–8 toggles flags on corresponding logs correctly.
+- ✅ Celebration overlay: triggered when all 7 expected anomalies flagged before reveal; confetti particles visible; modal with Trophy icon and stats; auto-dismisses after ~5s.
+- ✅ Methodology glossary: 12 cards render after reveal; 4 color-coded categories visible; responsive grid.
+- ✅ Pulse animation: unflagged critical rows pulse subtly with rose tint before reveal.
+- ✅ Quiz: 5 questions now available; dynamic count shown.
+- ✅ Enhanced footer: gradient background, hover transitions, more content.
+- ✅ Mobile responsive (390x844 tested).
+
+Stage Summary:
+- Files created: celebration-overlay.tsx, methodology-glossary.tsx.
+- Files modified: audit-data.ts (2 new quiz questions), audit-analysis.tsx (hover micro-animations), audit-footer.tsx (gradient background + enhanced content), globals.css (pulse animation + custom scrollbar), logs-table.tsx (keyboard shortcut hint + pulse animation class), self-evaluation.tsx (dynamic question count), page.tsx (keyboard shortcuts, celebration overlay, methodology glossary, perfect detection logic).
+- App now has 5 quiz questions (vs 3), 12 glossary terms, confetti celebration for perfect detection, keyboard shortcuts, subtle pulse hints, and enhanced visual polish throughout.
+- All previous functionality preserved; no regressions.
+
+Unresolved / Next steps (for next cron round):
+- PDF export (using pdf skill) — currently JSON only.
+- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+- Internationalization (EN/FR toggle).
+- Backend API + Prisma leaderboard for class scores.
+- Dark mode toggle (next-themes integration).
+- Audio narration of auditor's analysis for accessibility.
+- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.

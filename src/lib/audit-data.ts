@@ -602,4 +602,32 @@ export const quizQuestions: QuizQuestion[] = [
     explanation:
       "Sans maîtrise des contrôles IT (accès, changements, exploitation) et applicatifs (SoD, contrôles automatiques), aucune assurance d'audit raisonnable ne peut être émise sur les états financiers. C'est l'approche risk-based audit.",
   },
+  {
+    id: 4,
+    question:
+      "Quelle est la différence entre une « deficiency » et une « material weakness » en SOX 404 ?",
+    options: [
+      "Une deficiency est un petit bug IT, une material weakness est un problème comptable",
+      "Une deficiency est un défaut de contrôle ; elle devient material weakness si il existe une probabilité raisonnable qu'une erreur matérielle ne soit pas détectée",
+      "Material weakness et deficiency sont synonymes — les deux nécessitent une disclosure publique",
+      "Une deficiency affecte seulement l'audit interne, une material weakness affecte l'audit externe",
+    ],
+    correct: 1,
+    explanation:
+      "En SOX 404, une deficiency est un défaut dans le design ou l'opération d'un contrôle. Elle devient material weakness s'il existe une reasonable possibility qu'un misstatement matériel des états financiers ne soit pas prévenu ou détecté. Les material weaknesses exigent une disclosure publique (item 4A du 10-K). Le contournement du contrôle de paiement (log #8) constitue une deficiency qui, si récurrente, deviendrait material weakness.",
+  },
+  {
+    id: 5,
+    question:
+      "Dans ce cas, quel contrôle ITGC spécifique est défaillant pour le problème PAM (logs #1, #2) ?",
+    options: [
+      "Contrôle de changement (change management) — les modifications de droits ne sont pas documentées/approuvées",
+      "Contrôle d'accès logique — absence de MFA, de session recording et de PAM vault pour les comptes privilégiés",
+      "Contrôle d'exploitation (IT ops) — les sauvegardes ne sont pas testées",
+      "Contrôle de développement — le code de l'ERP a des vulnérabilités",
+    ],
+    correct: 1,
+    explanation:
+      "Le problème PAM touche directement le contrôle d'accès logique (ITGC Access Controls) : pas de MFA sur les comptes admin, pas de coffre-fort de privilèges (PAM Vault), pas de session recording, pas de liste blanche d'IP, pas d'alerte automatique sur les connexions hors heures. Ce sont tous des sous-contrôles ITGC d'accès qui sont défaillants.",
+  },
 ];

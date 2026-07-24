@@ -168,6 +168,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                 const flagged = flaggedIds.includes(log.id);
                 const sev = severityStyles[log.severity];
                 const isCritical = log.severity === "critical";
+                const shouldPulse = !revealed && isCritical && !flagged;
                 return (
                   <motion.button
                     key={log.id}
@@ -180,6 +181,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                       "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
                       sev.row,
                       flagged && "ring-2 ring-inset ring-emerald-400/60",
+                      shouldPulse && "animate-pulse-subtle",
                       isCritical &&
                         revealed &&
                         "bg-rose-50/70 ring-1 ring-inset ring-rose-200"
@@ -320,6 +322,11 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
           <span className="flex items-center gap-1.5">
             <Eye className="h-3 w-3 text-slate-500" /> Voir détails
           </span>
+          {!revealed && (
+            <span className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-slate-400">
+              <kbd className="font-mono text-[10px] font-bold">1</kbd>–<kbd className="font-mono text-[10px] font-bold">0</kbd> Raccourcis clavier
+            </span>
+          )}
         </div>
       </div>
     </section>
