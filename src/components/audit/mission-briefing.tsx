@@ -30,7 +30,7 @@ export function MissionBriefing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-2xl border border-amber-200/70 border-t-2 border-t-amber-300 bg-gradient-to-br from-amber-50 via-white to-teal-50/20 p-5 shadow-sm sm:p-6"
+          className="relative overflow-hidden rounded-2xl border border-amber-200/70 border-t-2 border-t-amber-300 bg-gradient-to-br from-amber-50/80 via-white/90 to-teal-50/20 backdrop-blur-sm p-5 shadow-lg shadow-amber-100/30 sm:p-6"
         >
           {/* Animated gradient shimmer that moves across the briefing card background */}
           <motion.div

@@ -201,7 +201,7 @@ export function SelfEvaluation({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: qi * 0.08 }}
-                className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                className="relative rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-sm p-5 shadow-md shadow-slate-100/40 sm:p-6"
               >
                 {/* Confetti burst overlay */}
                 <ConfettiBurst active={isConfettiActive} />
@@ -240,21 +240,21 @@ export function SelfEvaluation({
                         transition={{ duration: isBouncing ? 0.3 : isShaking ? 0.5 : 0.2 }}
                         whileHover={!submitted ? { scale: 1.02, boxShadow: "0 2px 8px rgba(0,0,0,0.08)" } : {}}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
+                          "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition-all duration-200",
                           !submitted &&
                             isSelected &&
-                            "border-emerald-400 bg-emerald-50 text-slate-900",
+                            "border-emerald-400 bg-emerald-50/80 text-slate-900 shadow-sm shadow-emerald-100/50 ring-1 ring-emerald-200/50",
                           !submitted &&
                             !isSelected &&
-                            "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50",
+                            "border-slate-200 bg-white/80 hover:border-slate-300 hover:bg-slate-50 hover:shadow-sm backdrop-blur-sm",
                           showCorrect &&
-                            "border-emerald-500 bg-emerald-50 text-emerald-900",
+                            "border-emerald-500 bg-emerald-50 text-emerald-900 shadow-md shadow-emerald-100/50",
                           showWrong &&
-                            "border-rose-400 bg-rose-50 text-rose-900",
+                            "border-rose-400 bg-rose-50 text-rose-900 animate-shake",
                           submitted &&
                             !showCorrect &&
                             !showWrong &&
-                            "border-slate-200 bg-white text-slate-500"
+                            "border-slate-200/80 bg-white/60 text-slate-500 backdrop-blur-sm"
                         )}
                       >
                         <span

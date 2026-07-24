@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { HintSystem } from "@/components/audit/hint-system";
 import { AnimatedCounter } from "@/components/audit/scroll-utils";
+import { ProgressRing } from "@/components/audit/progress-ring";
 import {
   DIFFICULTY_CONFIG,
   type DifficultyMode,
@@ -198,10 +199,14 @@ export function InvestigationPanel({
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-2.5">
-                <Stat value={correctFlags} label="Détectées" color="emerald" animated />
-                <Stat value={falsePositives} label="Faux positifs" color="amber" animated />
-                <Stat value={missed} label="Manquées" color="rose" animated />
+              <div className="mt-4 flex items-center gap-4">
+                <div className="shrink-0">
+                  <ProgressRing value={correctFlags} max={allExpected.length} size={72} strokeWidth={5} color="emerald" />
+                </div>
+                <div className="grid grid-cols-2 gap-2 flex-1">
+                  <Stat value={falsePositives} label="Faux positifs" color="amber" animated />
+                  <Stat value={missed} label="Manquées" color="rose" animated />
+                </div>
               </div>
 
               {/* Groupes par problème */}
@@ -340,7 +345,14 @@ export function InvestigationPanel({
                 <Button
                   onClick={onToggleReveal}
                   size="lg"
-                  className="h-12 w-full bg-emerald-500 text-base font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                  className={cn(
+                    "h-12 w-full text-base font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all duration-300",
+                    revealed
+                      ? "bg-emerald-600 hover:bg-emerald-500"
+                      : correctFlags >= allExpected.length
+                        ? "bg-emerald-500 hover:bg-emerald-400 animate-glow-pulse"
+                        : "bg-emerald-500 hover:bg-emerald-400"
+                  )}
                 >
                   {revealed ? (
                     <>

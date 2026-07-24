@@ -166,7 +166,7 @@ export function ComparisonHeatmap({ logs, flaggedIds, revealed, hintPenalty }: P
         </div>
 
         {/* Heatmap table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-sm shadow-md shadow-slate-100/40">
           <div className="grid grid-cols-[60px_70px_1fr_1fr_140px] gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             <div>#</div>
             <div>Heure</div>
@@ -258,7 +258,7 @@ export function ComparisonHeatmap({ logs, flaggedIds, revealed, hintPenalty }: P
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4 }}
-          className="mt-6 rounded-2xl border border-slate-300 bg-white p-5"
+          className="mt-6 rounded-2xl border border-slate-300/80 bg-white/90 backdrop-blur-sm p-5 shadow-md shadow-slate-100/30"
         >
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <Target className="h-4 w-4 text-emerald-600" />

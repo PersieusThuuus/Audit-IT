@@ -1,93 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  TTS endpoint — converts a text input into a WAV audio stream using
-//  z-ai-web-dev-sdk. Used by the "Écouter l'analyse" feature on each constat
-//  card in audit-analysis.tsx.
-//
-//  POST /api/tts
-//  body: { text: string; voice?: string; speed?: number }
-//  returns: audio/wav binary stream
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Minimal type for the ZAI SDK instance — we only call `audio.tts.create()`
-interface ZAIInstance {
-  audio: {
-    tts: {
-      create: (opts: {
-        input: string;
-        voice: string;
-        speed: number;
-        response_format: string;
-        stream: boolean;
-      }) => Promise<Response>;
-    };
-  };
-}
-
-const MAX_INPUT_LENGTH = 1024; // SDK hard limit
-const ALLOWED_VOICES = new Set([
-  "tongtong",
-  "chuichui",
-  "xiaochen",
-  "jam",
-  "kazi",
-  "douji",
-  "luodo",
-]);
-
-function prepareText(raw: string): string {
-  // Collapse whitespace and trim — improves TTS quality
-  let text = raw.replace(/\s+/g, " ").trim();
-  // Hard cap at MAX_INPUT_LENGTH to avoid API errors
-  if (text.length > MAX_INPUT_LENGTH) {
-    text = text.slice(0, MAX_INPUT_LENGTH - 1).trimEnd() + "…";
-  }
-  return text;
-}
-
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body.text !== "string" || !body.text.trim()) {
+    const { text, voice = "xiaochen", speed = 0.9 } = await req.json();
+
+    if (!text || text.trim().length === 0) {
       return NextResponse.json(
-        { error: "Missing 'text' field in request body" },
+        { error: "Text is required" },
         { status: 400 }
       );
     }
 
-    const rawText: string = body.text;
-    const voice: string =
-      typeof body.voice === "string" && ALLOWED_VOICES.has(body.voice)
-        ? body.voice
-        : "tongtong";
-    let speed: number =
-      typeof body.speed === "number" && !Number.isNaN(body.speed)
-        ? body.speed
-        : 1.0;
-    // Clamp speed into [0.5, 2.0]
-    speed = Math.min(2.0, Math.max(0.5, speed));
+    // Truncate text to 1024 chars max (TTS API limit)
+    const truncated = text.trim().slice(0, 1024);
 
-    const text = prepareText(rawText);
-    if (!text) {
-      return NextResponse.json(
-        { error: "Text is empty after preparation" },
-        { status: 400 }
-      );
-    }
-
-    // Dynamic import — z-ai-web-dev-sdk MUST run on the server only
-    const ZAIModule = (await import("z-ai-web-dev-sdk")) as {
-      default: { create: () => Promise<ZAIInstance> };
-    };
-    const ZAI = ZAIModule.default;
+    // Import ZAI SDK
+    const ZAI = (await import("z-ai-web-dev-sdk")).default;
     const zai = await ZAI.create();
 
     const response = await zai.audio.tts.create({
-      input: text,
-      voice,
-      speed,
-      response_format: "wav",
+      input: truncated,
+      voice: voice,
+      speed: speed,
+      response_format: "mp3",
       stream: false,
     });
 
@@ -97,15 +32,19 @@ export async function POST(req: NextRequest) {
     return new NextResponse(buffer, {
       status: 200,
       headers: {
-        "Content-Type": "audio/wav",
+        "Content-Type": "audio/mpeg",
         "Content-Length": buffer.length.toString(),
-        "Cache-Control": "public, max-age=86400, immutable",
+        "Cache-Control": "no-cache",
       },
     });
   } catch (error) {
-    console.error("[/api/tts] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "TTS generation failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("TTS API Error:", error);
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error ? error.message : "Erreur de génération audio",
+      },
+      { status: 500 }
+    );
   }
 }

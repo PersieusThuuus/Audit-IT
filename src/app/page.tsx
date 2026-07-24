@@ -42,6 +42,9 @@ import { AuditReportPrint } from "@/components/audit/audit-report-print";
 import { RiskRadar } from "@/components/audit/risk-radar";
 import { AuditGuide } from "@/components/audit/audit-guide";
 import { CaseSynopsis } from "@/components/audit/case-synopsis";
+import { AuditAssistantChatbot } from "@/components/audit/audit-assistant-chatbot";
+import { ThemeToggle } from "@/components/audit/theme-toggle";
+import { ProgressRing } from "@/components/audit/progress-ring";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -648,6 +651,8 @@ export default function Home() {
       <div className="no-print">
         <AuditorNotebook flaggedIds={flaggedIds} />
         <AuditGuide />
+        <AuditAssistantChatbot revealed={revealed} />
+        <ThemeToggle />
       </div>
 
       {/* Audit Command Center — sticky floating mini-dashboard */}

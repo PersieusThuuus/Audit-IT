@@ -1232,3 +1232,158 @@ Stage Summary:
 3. **More interactivity** — make Risk Radar clickable with drill-down details
 4. **Advanced celebration** — add partial thresholds (e.g., 5/7 detection = minor celebration)
 5. **Print optimization** — ensure all new sections render correctly in print/PDF mode
+
+---
+
+## Task 6-b — Theme Toggle & Progress Ring Components (theme-toggle-and-progress-ring-creator)
+
+**Date:** 2025-07-25
+**Status:** ✅ Completed
+
+### What was done
+
+Created two new component files for the Audit Lab — TechFinance Corp project:
+
+#### 1. `src/components/audit/theme-toggle.tsx`
+- "use client" directive, uses `useTheme()` from `next-themes`
+- Floating button with `fixed right-6 bottom-[7.5rem] z-40`, positioned above the notebook button at bottom-24
+- h-12 w-12 rounded-full sizing
+- Light mode: Sun icon, `bg-slate-900 text-white`, `hover:bg-slate-800`
+- Dark mode: Moon icon with **text-purple-600** (per project rules — no indigo/blue), `bg-white text-slate-900 ring-1 ring-slate-200`, `hover:bg-slate-50`
+- Framer Motion: `whileHover={{ scale: 1.1 }}`, `whileTap={{ scale: 0.95 }}`
+- Smooth rotation animation on toggle using `AnimatePresence mode="wait"` — Sun rotates out (exit: -90°), Moon rotates in (initial: -90°, animate: 0°), and vice versa
+- `aria-label="Changer le thème"` (French per project convention)
+- Uses `resolvedTheme` for current state, `setTheme` to toggle
+
+#### 2. `src/components/audit/progress-ring.tsx`
+- "use client" directive
+- Props: `{ value: number; max: number; size?: number; strokeWidth?: number; color?: string }`
+  - Defaults: size=80, strokeWidth=6, color="emerald"
+- SVG-based circular progress ring with `viewBox` and `transform rotate(-90)` to start from top
+- Animated with Framer Motion: `motion.circle` with `animate={{ strokeDashoffset }}` based on percentage, `initial={{ strokeDashoffset: circumference }}`, transition `duration: 0.6, ease: "easeOut"`
+- Color configs (static map for Tailwind JIT): emerald, amber, rose, fuchsia — each with stroke color and track `stroke-slate-200`
+- Center text: `{value}/{max}` in bold tabular-nums, responsive fontSize based on size
+- Background track circle at lower opacity (0.3)
+- `strokeLinecap="round"` for smooth arc ends
+- `aria-label={`Progression: ${value} sur ${max}`}`
+
+### Verification
+
+- `bun run lint` — ✅ No errors, all files pass ESLint checks
+
+### Files created/modified
+
+| File | Action |
+|------|--------|
+| `src/components/audit/theme-toggle.tsx` | Created |
+| `src/components/audit/progress-ring.tsx` | Created |
+
+### Notes
+
+- Theme toggle is designed to sit above the existing floating notebook button at `bottom-24` → positioned at `bottom-[7.5rem]`
+- Moon icon uses `text-purple-600` per project rules (no indigo/blue)
+- Progress ring is a standalone reusable component, ready for integration into the investigation panel or any dashboard section
+- Both components follow project conventions: French aria-labels, Framer Motion animations, Tailwind classes
+
+---
+
+Task ID: 6-a
+Agent: audit-assistant-chatbot-creator
+
+Task: Create the AI-powered audit assistant chatbot component at `src/components/audit/audit-assistant-chatbot.tsx`.
+
+### Component: `AuditAssistantChatbot`
+
+**Props:** `{ revealed: boolean }` — controls whether an expanded context banner appears (student has revealed findings).
+
+#### Key features implemented
+
+1. **Floating trigger button** (`fixed left-6 bottom-24 z-40`):
+   - Emerald-600 background, `rounded-full`, `h-14 w-14`
+   - `MessageCircle` icon when no messages, `Bot` icon after messages exist
+   - Framer Motion pulse animation (`scale: [1, 1.05, 1]`, `duration: 2.5`, `repeat: Infinity`) when no messages
+   - Badge counter (emerald circle, top-right) showing unread AI responses
+   - Spring animation on click (`whileTap: scale 0.92`, `whileHover: scale 1.08`)
+   - `aria-label="Assistant audit IA"`, `aria-haspopup="dialog"`
+
+2. **Slide-out Sheet** (`side="right", w-full sm:max-w-[440px]`):
+   - **Header**: dark `bg-slate-900`, Bot icon in emerald circle, title + subtitle, SheetClose button
+   - **Revealed banner**: when `revealed=true`, shows emerald-tinted note about asking targeted questions
+   - **Chat messages area**: ScrollArea with `max-h-[55vh]`
+     - User messages: right-aligned, `bg-emerald-50/40`, `rounded-xl rounded-br-none`, `text-sm`
+     - AI messages: left-aligned, `bg-slate-50`, `rounded-xl rounded-bl-none`, `text-sm`, Bot avatar icon
+     - Empty state: amber-tinted box with tip message
+     - Staggered Framer Motion entrance (delay: `0.04s × index`)
+   - **Input area**:
+     - Textarea (rows=2) with `htmlFor/id` link (`audit-chat-input`)
+     - Send button (emerald bg, Send icon) — disabled when empty or loading
+     - Loading state: spinning Bot icon + "L'assistant réfléchit…"
+     - "Effacer la conversation" ghost button (Trash2 icon, rose hover)
+   - **Footer**: "IA pédagogique — ne révèle pas les réponses directement"
+
+3. **State management**:
+   - `sessionId`: `crypto.randomUUID()` generated on mount, persisted in state
+   - `messages`: `{ role: 'user' | 'assistant'; content: string }[]`
+   - `input`, `loading`, `hydrated` (SSR-safe pattern), `sheetOpen`, `unreadCount`
+   - Auto-scroll to latest message on message/load changes
+   - Unread count resets when sheet opens
+
+4. **API integration**:
+   - POST `/api/chat` with `{ sessionId, message }` — adds user + assistant messages on success
+   - Error fallback: `⚠️ Erreur de connexion. Réessaie dans un moment.` as assistant message
+   - DELETE `/api/chat` with `{ sessionId }` on clear conversation
+   - Enter key (without Shift) triggers send
+
+5. **Color rules**: NO indigo/blue — uses slate, emerald, amber, rose throughout
+6. **Accessibility**: `aria-label`, `aria-haspopup="dialog"`, `htmlFor/id` on textarea, `sr-only` labels
+
+### Verification
+
+- `bun run lint` — ✅ No errors, all files pass ESLint checks
+- Dev server log — ✅ No runtime errors, compiled successfully
+
+### Files created/modified
+
+| File | Action |
+|------|--------|
+| `src/components/audit/audit-assistant-chatbot.tsx` | Created |
+
+### Notes
+
+- Component is standalone and ready for integration into the main page (`src/app/page.tsx`)
+- Requires `/api/chat` route to be implemented separately (POST + DELETE)
+- Uses strict TypeScript — no `any` types, all interfaces explicitly defined
+- SSR-safe: `hydrated` guard prevents hydration mismatches from `crypto.randomUUID()` and Framer Motion
+---
+Task ID: 7
+Agent: main-agent (cron round 7)
+Task: QA testing, bug fixes, styling enhancements, new feature additions (dark mode, LLM chatbot, TTS, progress ring)
+
+Work Log:
+- Read worklog.md, QA via agent-browser, discovered CelebrationOverlay crash
+- Fixed ProgressRing: added strokeDashoffset style prop for animation initial value
+- Rewrote CelebrationOverlay: CSS-based confetti (replaced Canvas), 500ms debounce, simplified animations
+- Added glassmorphism effects on mission-briefing, audit-analysis, comparison-heatmap, self-evaluation
+- Enhanced quiz answer selection with shadow/ring/backdrop-blur/shake animations
+- Added pulsing glow on reveal button when all flags detected
+- Created LLM chatbot API route (POST /api/chat) + frontend component
+- Created TTS API route (POST /api/tts) - already integrated in audit-analysis
+- Created ThemeToggle (next-themes) + ProgressRing (SVG animated)
+- Integrated ThemeProvider in layout.tsx
+- Wired all new components into page.tsx
+- Lint clean, dev server stable, QA verified all features working
+
+Stage Summary:
+- 4 NEW components: audit-assistant-chatbot.tsx, theme-toggle.tsx, progress-ring.tsx, celebration-overlay.tsx rewritten
+- 2 NEW API routes: /api/chat, /api/tts
+- 6 EXISTING components modified for glassmorphism + progress ring
+- Bug fixed: CelebrationOverlay crash, ProgressRing undefined animation
+- All features QA verified: dark mode, AI chatbot, TTS, progress ring, celebration overlay
+- App now has 30+ components, 10 quiz questions, LLM-powered audit assistant
+
+Unresolved / Next steps:
+- Dark mode needs full component coverage (many use hardcoded light colors)
+- More quiz questions for comprehensive coverage
+- Internationalization (EN/FR toggle)
+- Backend leaderboard + Prisma for class scores
+- Mobile responsiveness for SoD matrix and comparison heatmap
