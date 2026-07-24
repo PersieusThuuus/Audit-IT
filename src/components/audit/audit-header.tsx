@@ -86,6 +86,14 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
               d&apos;activité ERP, identifie les anomalies, puis découvre l&apos;analyse
               de l&apos;auditeur senior.
             </p>
+            {/* Animated gradient accent line */}
+            <motion.div
+              className="mt-6 h-0.5 w-full max-w-xs rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 opacity-60"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 1.2, delay: 0.4 }}
+              style={{ transformOrigin: "left" }}
+            />
           </div>
 
           {/* Stats cluster — progress + timer in one cohesive card */}

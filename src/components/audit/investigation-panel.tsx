@@ -306,7 +306,7 @@ export function InvestigationPanel({
             </div>
 
             {/* RIGHT — Reveal action */}
-            <div className="flex flex-col justify-between bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white sm:p-6">
+            <div className="flex flex-col justify-between bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 text-white sm:p-6 relative overflow-hidden">
               <div>
                 <div className="flex items-center gap-2 text-emerald-300">
                   <Eye className="h-4 w-4" />

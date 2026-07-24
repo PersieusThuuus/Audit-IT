@@ -168,7 +168,7 @@ export function MethodologyGlossary({ revealed }: Props) {
   return (
     <section
       id="glossary"
-      className="scroll-mt-20 border-t border-slate-200 bg-slate-50/40"
+      className="scroll-mt-20 border-t border-slate-200 bg-gradient-to-b from-slate-50/40 to-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {/* ── Section header ── */}
@@ -208,8 +208,8 @@ export function MethodologyGlossary({ revealed }: Props) {
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.06 }}
                 className={cn(
-                  "group rounded-xl border bg-white p-5 transition-all",
-                  "hover:shadow-md hover:-translate-y-0.5",
+                  "group rounded-xl border bg-gradient-to-br from-white to-slate-50/30 p-5 transition-all duration-200",
+                  "hover:shadow-lg hover:-translate-y-1",
                   theme.cardBorder
                 )}
               >

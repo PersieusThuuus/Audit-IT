@@ -138,7 +138,7 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
         </div>
 
         {/* Tableau */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:border-slate-300">
           {/* En-tête colonnes */}
           <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
             <div className="text-center">#</div>
@@ -178,9 +178,9 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
                     exit={{ opacity: 0, height: 0 }}
                     onClick={() => onToggleFlag(log.id)}
                     className={cn(
-                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
+                      "group grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-all duration-200 hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
                       sev.row,
-                      flagged && "ring-2 ring-inset ring-emerald-400/60",
+                      flagged && "ring-2 ring-inset ring-emerald-400/60 bg-emerald-50/30",
                       shouldPulse && "animate-pulse-subtle",
                       isCritical &&
                         revealed &&

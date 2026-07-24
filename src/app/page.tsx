@@ -18,12 +18,14 @@ import { HintSystem } from "@/components/audit/hint-system";
 import { AuditAnalysis } from "@/components/audit/audit-analysis";
 import { ComparisonHeatmap } from "@/components/audit/comparison-heatmap";
 import { FraudTimeline } from "@/components/audit/fraud-timeline";
+import { RealWorldParallels } from "@/components/audit/real-world-parallels";
 import { FrameworkSection } from "@/components/audit/framework-section";
 import { SelfEvaluation } from "@/components/audit/self-evaluation";
 import { AuditFooter } from "@/components/audit/audit-footer";
 import { ScrollProgressBar, BackToTopButton } from "@/components/audit/scroll-utils";
 import { CelebrationOverlay } from "@/components/audit/celebration-overlay";
 import { MethodologyGlossary } from "@/components/audit/methodology-glossary";
+import { AchievementBadges } from "@/components/audit/achievement-badges";
 import { RiskFlowDiagram } from "@/components/audit/risk-flow-diagram";
 import {
   DifficultySelector,
@@ -481,6 +483,8 @@ export default function Home() {
 
         <FraudTimeline revealed={revealed} />
 
+        {revealed && <RealWorldParallels revealed={revealed} />}
+
         <ComparisonHeatmap
           logs={erpLogs}
           flaggedIds={flaggedIds}
@@ -497,6 +501,16 @@ export default function Home() {
         )}
 
         <MethodologyGlossary revealed={revealed} />
+
+        <AchievementBadges
+          flaggedIds={flaggedIds}
+          revealed={revealed}
+          quizSubmitted={quizSubmitted}
+          quizAnswers={quizAnswers}
+          hintsUsed={hintsUsed}
+          timedMode={timedMode}
+          elapsedSeconds={elapsedSeconds}
+        />
 
         {revealed && (
           <SelfEvaluation

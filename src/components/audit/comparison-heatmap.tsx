@@ -115,7 +115,7 @@ export function ComparisonHeatmap({ logs, flaggedIds, revealed, hintPenalty }: P
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="scroll-mt-20 border-t border-slate-200 bg-slate-50"
+      className="scroll-mt-20 border-t border-slate-200 bg-gradient-to-b from-slate-50 to-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl">
@@ -306,7 +306,7 @@ function MetricCard({
     rose: "border-rose-200 bg-rose-50 text-rose-700",
   };
   return (
-    <div className={cn("rounded-xl border p-4", colorMap[color])}>
+    <div className={cn("rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md", colorMap[color])}>
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-wider opacity-80">
           {label}

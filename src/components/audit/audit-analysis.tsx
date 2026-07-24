@@ -92,7 +92,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
   return (
     <section
       id="analyse"
-      className="scroll-mt-20 border-t border-slate-200 bg-slate-50"
+      className="scroll-mt-20 border-t border-slate-200 bg-gradient-to-b from-slate-50 to-white"
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl">
@@ -318,7 +318,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="group rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-12 text-center transition-all hover:border-slate-400 hover:shadow-md"
+              className="group rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-12 text-center transition-all duration-300 hover:border-slate-400 hover:shadow-lg hover:bg-gradient-to-br hover:from-slate-100 hover:to-white"
             >
               <motion.div
                 animate={{ rotate: [0, 5, -5, 0] }}

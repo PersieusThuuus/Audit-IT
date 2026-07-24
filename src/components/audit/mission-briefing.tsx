@@ -30,7 +30,7 @@ export function MissionBriefing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5 }}
-          className="rounded-2xl border border-amber-200/70 border-t-2 border-t-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6"
+          className="rounded-2xl border border-amber-200/70 border-t-2 border-t-amber-300 bg-gradient-to-br from-amber-50 via-white to-teal-50/20 p-5 shadow-sm sm:p-6"
         >
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -56,7 +56,7 @@ export function MissionBriefing() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="rounded-xl border border-slate-200 bg-white p-4"
+                className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/50 p-4 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 hover:border-slate-300"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-2xl font-bold text-amber-700">

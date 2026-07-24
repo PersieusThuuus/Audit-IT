@@ -56,9 +56,14 @@ export function SelfEvaluation({
     >
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 15 }}
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 shadow-sm"
+          >
             <Brain className="h-6 w-6" />
-          </div>
+          </motion.div>
           <Badge className="mt-3 border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-200">
             Auto-évaluation
           </Badge>

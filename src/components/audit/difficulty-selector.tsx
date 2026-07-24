@@ -122,7 +122,9 @@ export function DifficultySelector({
   const modes = Object.keys(DIFFICULTY_CONFIG) as DifficultyMode[];
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* Section wrapper with padding */}
+      <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/30 p-4 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
       {/* Section header */}
       <div className="flex flex-col gap-2">
         <div>
@@ -257,6 +259,7 @@ export function DifficultySelector({
           </Badge>
         </div>
       )}
+      </div>{/* closes inner wrapper */}
     </section>
   );
 }
