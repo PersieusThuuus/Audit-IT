@@ -36,9 +36,17 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             "radial-gradient(ellipse at top right, black 30%, transparent 75%)",
         }}
       />
-      {/* Halos — soft mint, not neon */}
+      {/* Halos — soft mint & amber, not neon */}
       <div className="absolute -top-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-emerald-500/10 blur-3xl" />
-      <div className="absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-teal-400/5 blur-3xl" />
+      <div className="absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-amber-500/5 blur-3xl" />
+      {/* Gradient mesh — faint emerald + amber radial overlay */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(at 15% 20%, rgba(16,185,129,0.05) 0px, transparent 45%), radial-gradient(at 85% 80%, rgba(245,158,11,0.05) 0px, transparent 45%)",
+        }}
+      />
 
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <motion.div
@@ -67,13 +75,13 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
               )}
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Dossier d&apos;audit{" "}
               <span className="bg-gradient-to-r from-emerald-200 via-teal-200 to-emerald-100 bg-clip-text text-transparent">
                 TechFinance Corp
               </span>
             </h1>
-            <p className="mt-3 text-base text-slate-300 sm:text-lg">
+            <p className="mt-4 text-base text-slate-200 sm:text-lg">
               Simulation d&apos;audit des contrôles internes IT — examine le journal
               d&apos;activité ERP, identifie les anomalies, puis découvre l&apos;analyse
               de l&apos;auditeur senior.
@@ -142,11 +150,11 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             >
               <div className="flex items-center gap-2 text-slate-400">
                 <item.icon className="h-3.5 w-3.5 text-emerald-400/70" />
-                <span className="text-[11px] font-medium uppercase tracking-wider">
+                <span className="text-[10px] font-medium uppercase tracking-wider">
                   {item.label}
                 </span>
               </div>
-              <p className="mt-1 text-sm font-semibold text-white">{item.value}</p>
+              <p className="mt-1 text-sm font-bold text-white">{item.value}</p>
             </div>
           ))}
         </motion.div>

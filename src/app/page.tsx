@@ -25,12 +25,27 @@ import { ScrollProgressBar, BackToTopButton } from "@/components/audit/scroll-ut
 import { CelebrationOverlay } from "@/components/audit/celebration-overlay";
 import { MethodologyGlossary } from "@/components/audit/methodology-glossary";
 import { RiskFlowDiagram } from "@/components/audit/risk-flow-diagram";
+import {
+  DifficultySelector,
+  DIFFICULTY_CONFIG,
+  type DifficultyMode,
+} from "@/components/audit/difficulty-selector";
+import { AuditorNotebook } from "@/components/audit/auditor-notebook";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
 // IDs attendus (anomalies réelles)
 const EXPECTED_FINDING_IDS = [1, 2, 3, 4, 6, 7, 8];
 const TOTAL_FINDINGS = EXPECTED_FINDING_IDS.length;
-const MAX_HINTS = 3;
 
 const STORAGE_KEY = "audit-lab-techfinance-v2";
 
@@ -43,6 +58,7 @@ interface PersistedState {
   quizSubmitted: boolean;
   hintsUsed: number;
   revealedHintIds: number[];
+  difficultyMode: DifficultyMode | null;
 }
 
 function loadState(): Partial<PersistedState> | null {
@@ -65,8 +81,8 @@ function saveState(state: PersistedState) {
   }
 }
 
-// Hint penalty: each hint reduces accuracy by 15%
-const HINT_PENALTY = 15;
+// Hint penalty default (overridden by difficulty mode)
+const DEFAULT_HINT_PENALTY = 15;
 
 export default function Home() {
   const [flaggedIds, setFlaggedIds] = useState<number[]>([]);
@@ -79,6 +95,8 @@ export default function Home() {
   const [revealedHintIds, setRevealedHintIds] = useState<number[]>([]);
   const [detailLogId, setDetailLogId] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [difficultyMode, setDifficultyMode] = useState<DifficultyMode | null>(null);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
@@ -98,6 +116,12 @@ export default function Home() {
     if (typeof saved.hintsUsed === "number") setHintsUsed(saved.hintsUsed);
     if (Array.isArray(saved.revealedHintIds))
       setRevealedHintIds(saved.revealedHintIds);
+    if (
+      saved.difficultyMode === "junior" ||
+      saved.difficultyMode === "senior" ||
+      saved.difficultyMode === "manager"
+    )
+      setDifficultyMode(saved.difficultyMode);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -112,8 +136,9 @@ export default function Home() {
       quizSubmitted,
       hintsUsed,
       revealedHintIds,
+      difficultyMode,
     });
-  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintsUsed, revealedHintIds]);
+  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintsUsed, revealedHintIds, difficultyMode]);
 
   // Timer logic
   useEffect(() => {
@@ -208,7 +233,11 @@ export default function Home() {
     });
   }, [toast]);
 
-  const handleReset = useCallback(() => {
+  const handleResetRequest = useCallback(() => {
+    setResetDialogOpen(true);
+  }, []);
+
+  const handleResetConfirm = useCallback(() => {
     setFlaggedIds([]);
     setRevealed(false);
     setElapsedSeconds(0);
@@ -216,23 +245,40 @@ export default function Home() {
     setQuizSubmitted(false);
     setHintsUsed(0);
     setRevealedHintIds([]);
+    setDifficultyMode(null);
+    setResetDialogOpen(false);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
     toast({
       title: "Session réinitialisée",
-      description: "Tous tes signalements, indices et réponses ont été effacés.",
+      description: "Tous tes signalements, indices, réponses et le niveau choisi ont été effacés.",
+    });
+  }, [toast]);
+
+  const handleDifficultyChange = useCallback((mode: DifficultyMode) => {
+    setDifficultyMode(mode);
+    const cfg = DIFFICULTY_CONFIG[mode];
+    toast({
+      title: `Niveau ${cfg.label} sélectionné`,
+      description: `${cfg.maxHints} indice${cfg.maxHints > 1 ? "s" : cfg.maxHints === 0 ? "" : ""} disponible${cfg.maxHints > 1 ? "s" : ""} · Précision plafonnée à ${cfg.accuracyCap}%`,
     });
   }, [toast]);
 
   // Hint system: reveal one unflagged expected ID at a time
   const handleUseHint = useCallback(() => {
+    const maxHints = difficultyMode
+      ? DIFFICULTY_CONFIG[difficultyMode].maxHints
+      : 3;
+    const hintPenaltyPct = difficultyMode
+      ? DIFFICULTY_CONFIG[difficultyMode].hintPenaltyPct
+      : DEFAULT_HINT_PENALTY;
     const allExpected = EXPECTED_FINDING_IDS;
     const nextId = allExpected.find(
       (id) => !flaggedIds.includes(id) && !revealedHintIds.includes(id)
     );
-    if (!nextId || hintsUsed >= MAX_HINTS) return;
+    if (!nextId || hintsUsed >= maxHints) return;
 
     setHintsUsed((h) => h + 1);
     setRevealedHintIds((prev) => [...prev, nextId]);
@@ -246,11 +292,20 @@ export default function Home() {
 
     toast({
       title: `Indice #${hintsUsed + 1} : regarde le log #${nextId}`,
-      description: `Le problème ${group?.code} (${group?.label}) est lié à l'événement à ${log?.time}. Ta précision baisse de ${HINT_PENALTY}%.`,
+      description: `Le problème ${group?.code} (${group?.label}) est lié à l'événement à ${log?.time}. Ta précision baisse de ${hintPenaltyPct}%.`,
     });
-  }, [flaggedIds, revealedHintIds, hintsUsed, toast]);
+  }, [flaggedIds, revealedHintIds, hintsUsed, difficultyMode, toast]);
 
-  const hintPenalty = hintsUsed * HINT_PENALTY;
+  const hintPenaltyPct = difficultyMode
+    ? DIFFICULTY_CONFIG[difficultyMode].hintPenaltyPct
+    : DEFAULT_HINT_PENALTY;
+  const accuracyCap = difficultyMode
+    ? DIFFICULTY_CONFIG[difficultyMode].accuracyCap
+    : 100;
+  const maxHints = difficultyMode
+    ? DIFFICULTY_CONFIG[difficultyMode].maxHints
+    : 3;
+  const hintPenalty = hintsUsed * hintPenaltyPct;
 
   const handleExport = useCallback(() => {
     const correct = flaggedIds.filter((id) =>
@@ -266,7 +321,10 @@ export default function Home() {
       correct + falsePositives > 0
         ? Math.round((correct / (correct + falsePositives)) * 100)
         : 0;
-    const accuracy = Math.max(0, rawAccuracy - hintPenalty);
+    const accuracy = Math.min(
+      accuracyCap,
+      Math.max(0, rawAccuracy - hintPenalty)
+    );
 
     const report = {
       meta: {
@@ -284,8 +342,11 @@ export default function Home() {
         missed,
         rawAccuracyPct: rawAccuracy,
         hintPenaltyPct: hintPenalty,
+        accuracyCapPct: accuracyCap,
         finalAccuracyPct: accuracy,
         hintsUsed,
+        maxHintsAllowed: maxHints,
+        difficultyMode,
         revealed,
         timedMode,
         elapsedSeconds,
@@ -319,7 +380,7 @@ export default function Home() {
       title: "Rapport d'audit exporté",
       description: "Le fichier JSON a été téléchargé.",
     });
-  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintPenalty, hintsUsed, toast]);
+  }, [flaggedIds, revealed, timedMode, elapsedSeconds, quizAnswers, quizSubmitted, hintPenalty, accuracyCap, maxHints, difficultyMode, hintsUsed, toast]);
 
   const handleQuizChange = useCallback(
     (qid: number, opt: number) => {
@@ -350,9 +411,15 @@ export default function Home() {
     correctFlags + falsePositives > 0
       ? Math.round((correctFlags / (correctFlags + falsePositives)) * 100)
       : 0;
-  const accuracy = Math.max(0, rawAccuracy - hintPenalty);
+  const accuracy = Math.min(
+    accuracyCap,
+    Math.max(0, rawAccuracy - hintPenalty)
+  );
   const perfectDetection =
     !revealed && correctFlags === TOTAL_FINDINGS && falsePositives === 0;
+
+  const difficultyLocked =
+    flaggedIds.length > 0 || hintsUsed > 0 || revealed;
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
@@ -367,6 +434,12 @@ export default function Home() {
 
       <main className="flex-1">
         <MissionBriefing />
+
+        <DifficultySelector
+          currentMode={difficultyMode}
+          onModeChange={handleDifficultyChange}
+          isLocked={difficultyLocked}
+        />
 
         <LogsTable
           logs={erpLogs}
@@ -391,10 +464,13 @@ export default function Home() {
           elapsedSeconds={elapsedSeconds}
           hintPenalty={hintPenalty}
           hintsUsed={hintsUsed}
+          maxHints={maxHints}
+          accuracyCap={accuracyCap}
+          difficultyMode={difficultyMode}
           revealedHintIds={revealedHintIds}
           onToggleReveal={toggleReveal}
           onToggleTimedMode={toggleTimedMode}
-          onReset={handleReset}
+          onReset={handleResetRequest}
           onExport={handleExport}
           onUseHint={handleUseHint}
         />
@@ -436,6 +512,35 @@ export default function Home() {
 
       <AuditFooter />
       <div className="no-print"><BackToTopButton /></div>
+
+      {/* Auditor's Notebook — floating button + slide-out drawer */}
+      <div className="no-print">
+        <AuditorNotebook flaggedIds={flaggedIds} />
+      </div>
+
+      {/* Reset confirmation dialog */}
+      <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Réinitialiser la session d'audit ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action efface définitivement tes signalements ({flaggedIds.length}),
+              indices utilisés ({hintsUsed}), réponses au quiz, le niveau de difficulté choisi,
+              et remet le chrono à zéro. Le caret d'audit (notes) est conservé.
+              Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleResetConfirm}
+              className="bg-rose-600 hover:bg-rose-700 focus-visible:ring-rose-500"
+            >
+              Oui, réinitialiser
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Celebration overlay for perfect detection */}
       <CelebrationOverlay

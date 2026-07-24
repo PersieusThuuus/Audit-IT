@@ -15,6 +15,7 @@ import {
 import { type Constat, type RiskSeverity } from "@/lib/audit-data";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { TtsPlayer } from "@/components/audit/tts-player";
 
 interface Props {
   constats: Constat[];
@@ -98,7 +99,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
           <Badge className="border-emerald-200 bg-emerald-100 text-emerald-700 hover:bg-emerald-200">
             Analyse de l&apos;auditeur senior
           </Badge>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="mt-2 mb-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Constats &amp; recommandations
           </h2>
           <p className="mt-2 text-slate-600">
@@ -128,11 +129,13 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                     viewport={{ once: true, margin: "-60px" }}
                     transition={{ duration: 0.5, delay: idx * 0.1 }}
                     className={cn(
-                      "overflow-hidden rounded-2xl border bg-gradient-to-br to-white shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5",
+                      "overflow-hidden rounded-2xl border bg-gradient-to-br to-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg",
                       cfg.border,
                       cfg.bg
                     )}
                   >
+                    {/* Barre d'accent supérieure — couleur de sévérité */}
+                    <div className={cn("h-1 w-full", cfg.accent)} />
                     {/* Bandeau d'en-tête */}
                     <div className="flex flex-col gap-3 border-b border-slate-200/70 bg-white/60 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
                       <div className="flex items-start gap-3">
@@ -161,23 +164,30 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                           </h3>
                         </div>
                       </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                        <span className="text-xs text-slate-500">Logs liés :</span>
-                        {c.logIds.map((id) => (
-                          <span
-                            key={id}
-                            className="flex h-6 w-6 items-center justify-center rounded border border-slate-200 bg-white font-mono text-[11px] font-bold text-slate-700"
-                          >
-                            #{id}
-                          </span>
-                        ))}
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs text-slate-500">Logs liés :</span>
+                          {c.logIds.map((id) => (
+                            <span
+                              key={id}
+                              className="flex h-6 w-6 items-center justify-center rounded border border-slate-200 bg-white font-mono text-[11px] font-bold text-slate-700"
+                            >
+                              #{id}
+                            </span>
+                          ))}
+                        </div>
+                        <TtsPlayer
+                          text={`Constat ${c.code}. ${c.title}. ${c.summary}`}
+                          label="Écouter"
+                          size="sm"
+                        />
                       </div>
                     </div>
 
                     <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
                       {/* Résumé + Risques */}
                       <div>
-                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
                           <AlertTriangle className="h-4 w-4" />
                           Synthèse &amp; risques
                         </h4>
@@ -230,7 +240,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                                     {rcfg.label}
                                   </Badge>
                                 </div>
-                                <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-600">
+                                <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-700">
                                   {r.detail}
                                 </p>
                               </motion.li>
@@ -245,7 +255,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                           <CheckCircle2 className="h-4 w-4" />
                           Recommandations de contrôle
                         </h4>
-                        <ol className="mt-3 space-y-2">
+                        <ol className="mt-3 space-y-3">
                           {c.recommendations.map((rec, i) => (
                             <motion.li
                               key={i}
@@ -253,7 +263,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                               whileInView={{ opacity: 1, x: 0 }}
                               viewport={{ once: true }}
                               transition={{ duration: 0.3, delay: i * 0.05 }}
-                              className="group flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+                              className="group flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
                             >
                               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[11px] font-bold text-white">
                                 {i + 1}
@@ -263,7 +273,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                                   {rec.action}
                                 </p>
                                 {rec.detail && (
-                                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                                  <p className="mt-0.5 text-xs leading-relaxed text-slate-700">
                                     {rec.detail}
                                   </p>
                                 )}
@@ -290,7 +300,7 @@ export function AuditAnalysis({ constats, revealed }: Props) {
                   <p className="text-sm font-semibold text-slate-900">
                     Leçon clé de l&apos;audit
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-1 text-sm leading-relaxed text-slate-700">
                     En tant qu&apos;auditeur financier, tu n&apos;audites pas seulement
                     les chiffres — tu audites le système qui les produit. Tes
                     dossiers comporteront toujours deux volets complémentaires :{" "}

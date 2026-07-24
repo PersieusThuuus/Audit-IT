@@ -20,6 +20,7 @@ interface Props {
   revealed: boolean;
   hintsUsed: number;
   maxHints: number;
+  hintPenaltyPct?: number;
   revealedHintIds: number[];
   onUseHint: () => void;
 }
@@ -29,6 +30,7 @@ export function HintSystem({
   revealed,
   hintsUsed,
   maxHints,
+  hintPenaltyPct = 15,
   revealedHintIds,
   onUseHint,
 }: Props) {
@@ -141,12 +143,19 @@ export function HintSystem({
           <Lightbulb className="mr-1.5 h-3.5 w-3.5" />
           Utiliser un indice ({remainingHints} restant)
           <Badge variant="outline" className="ml-2 border-amber-300 bg-amber-100 text-amber-700 text-[10px]">
-            -15% précision
+            -{hintPenaltyPct}% précision
           </Badge>
         </Button>
       )}
 
-      {remainingHints === 0 && revealedHintIds.length > 0 && (
+      {maxHints === 0 && (
+        <p className="text-[11px] text-slate-400 italic">
+          Mode Manager : aucun indice disponible. Un auditeur confirmé repère
+          les anomalies par observation seule !
+        </p>
+      )}
+
+      {remainingHints === 0 && maxHints > 0 && revealedHintIds.length > 0 && (
         <p className="text-[11px] text-slate-400 italic">
           Tu as utilisé tous tes indices. Utilise-les avec parcimonie — un bon
           auditeur repère les anomalies par observation, pas par indice !

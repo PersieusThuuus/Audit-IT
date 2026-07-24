@@ -6,17 +6,17 @@ import { Lightbulb, Target, Flag, BookOpen } from "lucide-react";
 const steps = [
   {
     icon: Target,
-    title: "1 · Observe",
+    title: "Observe",
     text: "Parcours les 10 logs ERP du 15 octobre 2023 comme un véritable journal d'activité extrait du SIEM.",
   },
   {
     icon: Flag,
-    title: "2 · Signale",
+    title: "Signale",
     text: "Clique sur les lignes que tu juges suspectes. 3 problèmes sont cachés dans ces logs — sauras-tu les repérer ?",
   },
   {
     icon: BookOpen,
-    title: "3 · Analyse",
+    title: "Analyse",
     text: "Découvre ensuite l'analyse de l'auditeur senior : constats SoD, PAM, lien avec SOX/COSO, recommandations.",
   },
 ];
@@ -30,7 +30,7 @@ export function MissionBriefing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5 }}
-          className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6"
+          className="rounded-2xl border border-amber-200/70 border-t-2 border-t-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6"
         >
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -48,7 +48,7 @@ export function MissionBriefing() {
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="mt-5 grid gap-6 sm:grid-cols-3">
             {steps.map((s, i) => (
               <motion.div
                 key={s.title}
@@ -58,13 +58,18 @@ export function MissionBriefing() {
                 transition={{ duration: 0.4, delay: i * 0.08 }}
                 className="rounded-xl border border-slate-200 bg-white p-4"
               >
-                <div className="flex items-center gap-2 text-amber-700">
-                  <s.icon className="h-4 w-4" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
-                    {s.title}
-                  </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-2xl font-bold text-amber-700">
+                    {i + 1}
+                  </div>
+                  <div className="flex items-center gap-2 text-amber-700">
+                    <s.icon className="h-4 w-4" />
+                    <span className="text-base font-bold text-slate-900">
+                      {s.title}
+                    </span>
+                  </div>
                 </div>
-                <p className="mt-2 text-sm text-slate-600">{s.text}</p>
+                <p className="mt-3 text-sm text-slate-700">{s.text}</p>
               </motion.div>
             ))}
           </div>

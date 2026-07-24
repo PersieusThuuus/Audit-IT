@@ -385,3 +385,198 @@ Stage Summary:
 - File created: risk-flow-diagram.tsx (NEW component, ~200 lines)
 - The component is self-contained and ready to be integrated into page.tsx — requires passing the `revealed` boolean prop.
 - No modifications to existing files were made (component is waiting to be wired up by a future agent).
+
+---
+Task ID: 4-b
+Agent: difficulty-mode-creator
+Task: Add a "Difficulty Mode" selector component (Junior / Senior / Manager) affecting hints available and accuracy cap; locked after first flag/hint. Self-contained component, not wired into page.tsx.
+
+Work Log:
+- Read worklog.md to understand the existing Audit Lab architecture (17 audit components, single-page simulation, framer-motion + lucide-react + shadcn/ui, no indigo/blue colors).
+- Inspected existing audit component (hint-system.tsx) to match code style (French copy, motion usage, Badge patterns, cn() utility, accent-tinted backgrounds).
+- Verified cn() at @/lib/utils and Badge at @/components/ui/badge exist and match expected APIs.
+- Created /home/z/my-project/src/components/audit/difficulty-selector.tsx with:
+  - "use client" directive.
+  - Exported DifficultyMode type, DIFFICULTY_CONFIG constant, and DifficultySelector component.
+  - Three modes: junior (emerald, 3 hints, 85% cap, -10%/hint), senior (amber, 2 hints, 95% cap, -15%/hint), manager (fuchsia, 0 hints, 100% cap, no penalty).
+  - Static ACCENT_STYLES lookup map to avoid Tailwind purge of dynamically-built class names.
+  - Framer Motion staggered container (staggerChildren 0.08s) + card variants (fade + slide up 8px).
+  - Responsive grid: 1 col on mobile, 3 cols sm+.
+  - Each card: tinted circular icon, title, description, 3 mini-stats (Lightbulb/Target/TrendingDown), selected ring-2 ring-offset-2 with accent + CheckCircle2 in top-right.
+  - Lock behavior: when isLocked === true, clicking is a no-op; non-selected cards render opacity-60 cursor-not-allowed; hover/translate effects disabled; a locked notice Badge appears below the grid.
+  - Section header: outline Badge "Niveau d'expérience" with GraduationCap, title "Choisis ton niveau d'audit", supporting French copy.
+- Ran `bun run lint` — clean, no errors or warnings.
+- Verified dev.log shows normal compile cycles, no runtime errors introduced.
+- Did NOT modify any existing files and did NOT wire the component into page.tsx (per task constraints — parent agent's job).
+
+Stage Summary:
+- Files created: src/components/audit/difficulty-selector.tsx (new, ~260 lines).
+- Exports: DifficultyMode (type), DIFFICULTY_CONFIG (Record), DifficultySelector (component).
+- Key decisions:
+  * Used a static ACCENT_STYLES record keyed by accentColor string to keep Tailwind utility classes static (avoids purge issues with template-literal class names).
+  * Component is self-contained, fully controlled via props (currentMode, onModeChange, isLocked) so the parent page can drive state.
+  * Color palette adheres to project rules: only slate/emerald/amber/fuchsia used (no indigo/blue).
+  * Accessibility: button element with aria-pressed and aria-disabled; focus-visible ring on keyboard nav.
+- Artifact ready for parent agent (4-c or similar) to wire into page.tsx: parent should manage currentMode + isLocked state and pass maxHints / accuracyCap / hintPenaltyPct from DIFFICULTY_CONFIG into HintSystem and scoring logic.
+
+---
+Task ID: 4-a
+Agent: auditor-notebook-creator
+Task: Create self-contained "Auditor's Notebook" (Carnet d'audit) React component — a slide-out drawer with per-ERP-log notes + global hypothesis, persisted to localStorage, with floating button trigger.
+
+Work Log:
+- Read worklog.md to understand project context (5 previous cron rounds, stable app at 9/10 VLM polish, 17 audit components, 7 quiz questions, risk-flow-diagram, methodology-glossary).
+- Read existing components for code style reference: methodology-glossary.tsx (Framer Motion staggered entrance pattern), hint-system.tsx (color-coded badges, dark slate panel), scroll-utils.tsx (floating button pattern, AnimatedCounter), sheet.tsx (Sheet component API), textarea.tsx, scroll-area.tsx, badge.tsx, button.tsx (shadcn APIs).
+- Read audit-data.ts to confirm erpLogs shape: `{ id, time, user, department, action, module, ip, severity, problem, auditorNote }` — 10 logs total.
+- Confirmed `NotebookPen`, `Flag`, `Trash2`, `Download` icons exist in lucide-react.
+- Created `/home/z/my-project/src/components/audit/auditor-notebook.tsx` (~390 lines) with:
+  - "use client" directive, TypeScript strict typing throughout (no `any`).
+  - Props: `{ flaggedIds: number[] }` — exactly per spec.
+  - State: `open`, `hydrated` (SSR-safe pattern), `hypothesis` (string), `notes` (Record<number, string>), `showAll` (expand toggle).
+  - **Persistence**: localStorage key `audit-lab-notebook-v1` (separate from main app state), shape `{ hypothesis: string; notes: Record<number, string> }`. Hydration-safe pattern (start empty, hydrate in useEffect). Debounced saves (400ms) via `useRef<ReturnType<typeof setTimeout>>` + setTimeout pattern, cleared on unmount and on dependency change. Defensive JSON parsing with try/catch and type-narrowing (skips malformed entries).
+  - **Floating button** (fixed `right-6 bottom-24 z-40`, h-14 w-14 rounded-full, slate-900 bg with white NotebookPen icon, ring + shadow). Pulse animation via Framer Motion `animate={{ scale: [1, 1.05, 1] }}` with `transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}` — only when `flaggedIds.length > 0 && totalNotes === 0`. Badge counter (emerald circle, top-right) showing total notes count (per-log notes with content + 1 if hypothesis has content). Spring-animated badge counter (scale-in on count change).
+  - **Slide-out Sheet** (side="right", `w-full sm:max-w-[480px]`, gap-0 p-0, flex flex-col). Title "Carnet d'audit" + subtitle "Tes observations et hypothèses".
+  - **Sheet header**: dark slate-900 bg, white text, NotebookPen icon inside emerald circle (bg-emerald-500/15 + ring-emerald-500/30). Pr-8 padding to avoid overlap with default SheetClose X button.
+  - **Hypothesis section** (top of body): Textarea (rows=4), label "Hypothèse d'audit", placeholder per spec, amber-tinted bg (`bg-amber-50/40`), amber border + focus ring.
+  - **Per-log notes section**: ScrollArea with `max-h-[60vh] flex-1`. Each entry is a white card (rounded-lg, border-slate-200, hover:shadow-sm transition). Row header: `#01` Badge (rose for critical severity, slate otherwise), emerald Flag icon (filled) if flagged, rose dot if critical, time, user. Truncated action (60 chars max, 1-line truncate CSS). Small Textarea (rows=2) with placeholder "Observation pour ce log…".
+  - **Filtering logic**:
+    - If `totalNotes === 0` (no notes typed): show all 10 logs as discovery aid, first 5 visible + "Voir tous les logs (10)" expand button.
+    - If `totalNotes > 0`: apply filter — show only logs that are EITHER flagged OR have a non-empty note.
+  - **Framer Motion staggered entrance** on per-log cards: `initial={{ opacity: 0, y: 8 }}`, `animate={{ opacity: 1, y: 0 }}`, `transition={{ duration: 0.25, delay: i * 0.04 }}`. AnimatePresence for exit animations.
+  - **Empty state hint** (only when totalNotes === 0): amber-tinted box with "💡 Astuce : note tes observations au fil de ta lecture. L'audit exige toujours une trace écrite du raisonnement."
+  - **Footer**: live char count for hypothesis ("247 caractères" with proper pluralization), "Effacer tout" ghost button (Trash2 icon, rose hover) that clears all state including showAll, "Exporter" ghost button (Download icon, emerald hover) that downloads JSON with `{ hypothesis, notes, exportedAt, flaggedIds }` and a date-stamped filename.
+  - **Color rules**: NO indigo or blue. Used slate, emerald, amber, rose throughout.
+  - **Accessibility**: aria-label on floating button, aria-haspopup="dialog", aria-label on critical-severity dot, htmlFor/id link on hypothesis textarea, focus-visible ring on button.
+- Lint passed clean (0 errors, 0 warnings) — only required a single `// eslint-disable-next-line react-hooks/set-state-in-effect` on the first setState call inside the hydration useEffect (legitimate localStorage hydration pattern, matching convention from celebration-overlay.tsx).
+- Dev server stable (compiles successfully, no runtime errors).
+
+Stage Summary:
+- File created: auditor-notebook.tsx (NEW component, ~390 lines, self-contained).
+- The component is ready to be integrated into page.tsx — requires passing `flaggedIds: number[]` prop. Parent agent's wiring job.
+- No modifications to existing files were made (component is self-contained).
+- Key design decisions:
+  1. localStorage key `audit-lab-notebook-v1` (versioned, separate from main app state) — allows future schema migrations without breaking main app.
+  2. Hydration guard: state starts empty on SSR/first paint, hydrates in useEffect, persistence skipped until hydrated (prevents overwriting saved data with empty initial state).
+  3. Debounced save (400ms) via ref + setTimeout — standard pattern, cleared on unmount and on dep change.
+  4. Filtering smart logic: discovery aid (all 10 logs, first 5 preview) when nothing typed, then switch to filtered view (flagged OR has note) once user starts typing.
+  5. Pulse animation only triggers when flagged logs exist but no notes — invites student to document reasoning without nagging once they've started.
+  6. Badge counter shows total notes (per-log + hypothesis), spring-animated on count change.
+  7. Export JSON includes metadata (exportedAt, flaggedIds) for traceability in audit workflow.
+
+---
+Task ID: 4-c
+Agent: styling-polish-expert
+Task: Comprehensive styling polish — typography hierarchy, vertical rhythm, contrast fixes across hero and analysis cards
+
+Work Log:
+- Read worklog.md (stable 9/10 VLM polish, 17 audit components, French-language financial audit simulation built on Next.js 16 + Tailwind 4 + shadcn/ui + Framer Motion).
+- Read the 4 target files (audit-header.tsx, audit-analysis.tsx, mission-briefing.tsx, investigation-panel.tsx) to map existing class names before edits.
+- Verified `bun run lint` baseline clean (0 errors, 0 warnings).
+- Applied cross-cutting styling polish to each file in place, running `bun run lint` after each file change (all clean) and confirming dev server returns HTTP 200 with no compile errors.
+
+Stage Summary:
+- Files modified (4): audit-header.tsx, audit-analysis.tsx, mission-briefing.tsx, investigation-panel.tsx. No other files touched.
+
+1. audit-header.tsx
+  - Hero background: added new gradient-mesh overlay div with two faint radial gradients — `rgba(16,185,129,0.05)` (emerald-500/5) at top-left + `rgba(245,158,11,0.05)` (amber-500/5) at bottom-right. Also recolored the existing bottom-left halo from `bg-teal-400/5` to `bg-amber-500/5` to align with the requested palette (no blue/indigo).
+  - H1 bumped from `text-3xl sm:text-4xl lg:text-5xl` → `text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight` (kept existing gradient text span).
+  - Description paragraph margin bumped `mt-3` → `mt-4` for breathing room (interpreting "mt-2 rhythm" as a request for more space, since literal mt-2 would reduce existing mt-3); color darkened `text-slate-300` → `text-slate-200` for stronger AA contrast on dark hero bg.
+  - Meta stats grid (Entité auditée, Périmètre, etc.): label bumped `text-[11px]` → `text-[10px]`; value weight bumped `font-semibold` → `font-bold` (kept `text-sm text-white`) to address "value text lacks weight".
+  - Progress indicator already met the spec (`text-3xl font-bold tabular-nums` number + tiny `text-[11px]` label) — left unchanged.
+
+2. audit-analysis.tsx
+  - Section h2 ("Constats & recommandations") bumped from `mt-3 text-3xl` → `mt-2 mb-2 text-3xl sm:text-4xl font-bold tracking-tight` for consistent 8px rhythm above/below + larger responsive size.
+  - Each constat card gained a NEW top accent bar (`<div className={cn("h-1 w-full", cfg.accent)} />`) inserted as the first child of motion.article, before the header bandeau — uses existing severityConfig.accent colors (bg-rose-500 / bg-amber-500 / bg-slate-400) for strong visual identity.
+  - Card hover bumped from `hover:shadow-md hover:-translate-y-0.5 transition-all duration-200` → `hover:shadow-lg hover:-translate-y-1 transition-all duration-300`.
+  - "Synthèse & risques" h4 sub-title: color darkened `text-slate-500` → `text-slate-700` (kept existing `text-xs font-bold uppercase tracking-wider`) to address "currently too soft" — the spec already matched the requested size/weight.
+  - Recommendation list items: padding bumped `p-3` → `p-4` and the surrounding `<ol>` spacing bumped `space-y-2` → `space-y-3` for better scannability.
+  - Body text contrast fixes on tinted backgrounds: darkened three `text-slate-600` → `text-slate-700` instances — (a) risk detail `<p>` inside riskSeverityConfig cards on bg-rose-50/70 & bg-amber-50/70, (b) rec detail `<p>` inside bg-emerald-50/50 cards, (c) closing pedagogical note `<p>` on bg-white for consistency.
+  - Constat h3 title already met spec (`text-xl font-bold`) — left unchanged.
+
+3. mission-briefing.tsx
+  - Step titles: stripped "1 · ", "2 · ", "3 · " prefixes from the `steps` array data (titles now "Observe", "Signale", "Analyse") to avoid duplication with the new circular number badge.
+  - Added NEW circular number badge per step: `<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-2xl font-bold text-amber-700">{i + 1}</div>` placed before the icon+title row. Step number is now HUGE (`text-2xl font-bold`) in a proper circular bg, as requested.
+  - Step title bumped from `text-xs font-bold uppercase tracking-wider` → `text-base font-bold text-slate-900` (dropped uppercase, increased size, darkened for hierarchy). Icon remains amber-700.
+  - Step description text darkened `text-slate-600` → `text-slate-700` for AA contrast on white card bg. Margin `mt-2` → `mt-3` to accommodate taller header row.
+  - Step grid gap bumped `gap-3` → `gap-6` for more breathing room between the 3 step cards.
+  - Card top border accent added: existing `border border-amber-200/70` augmented with `border-t-2 border-t-amber-300` so the top edge pops in a stronger amber tint (1px amber-200/70 on right/bottom/left + 2px amber-300 on top).
+
+4. investigation-panel.tsx
+  - "Mission Control" heading bumped from `text-base font-bold leading-tight` → `text-2xl font-bold tracking-tight` (added tracking-tight per general rule).
+  - Stat cards value text bumped `text-2xl font-bold` → `text-3xl font-bold tabular-nums` (kept existing tabular-nums).
+  - Stat label bumped `text-[11px] font-medium leading-tight` → `text-[10px] font-semibold uppercase tracking-wider text-slate-500`.
+  - Reveal button made more prominent: added `h-12 text-base font-semibold shadow-lg shadow-emerald-500/20` to its className (existing `w-full bg-emerald-500 text-white hover:bg-emerald-400` preserved).
+  - Subtle separator border added between the stats grid (3 Stat cards) and the "Groupes par problème" section: the problem-groups container changed from `mt-5 space-y-2` → `mt-6 border-t border-slate-100 pt-4 space-y-2` — a thin slate-100 horizontal rule now divides the dashboard KPIs from the per-problem progress block.
+
+General rules honored across all 4 files:
+  - No indigo or blue colors introduced — only slate, emerald, amber, rose, teal, fuchsia used.
+  - `tracking-tight` added to all major headings (h1 in header, h2 in analysis, h3 in investigation-panel).
+  - `tabular-nums` retained on all numeric displays (header progress, stat card values).
+  - `text-slate-600` on tinted backgrounds darkened to `text-slate-700` everywhere it appeared in body text.
+  - Card titles bumped to `font-bold` where they were `font-semibold` (the only actual font-semibold→font-bold change was the meta-stats value in audit-header.tsx; the constat h3 and Mission Control h3 were already font-bold).
+  - All existing functionality preserved — only Tailwind class names (plus 2 tiny DOM additions: the new accent bar in audit-analysis cards and the new circular number badge in mission-briefing, both explicitly requested) and the `steps` data prefix removal in mission-briefing.
+
+Verification:
+  - `bun run lint` clean after EACH file edit (0 errors, 0 warnings).
+  - Dev server returns HTTP 200, no compile errors in dev.log.
+  - No new components or props introduced; no other files modified (page.tsx untouched as instructed).
+
+---
+Task ID: 6
+Agent: web-dev-reviewer (cron round 6)
+Task: QA via agent-browser, add new features (Auditor's Notebook, Difficulty Mode, TTS narration, Reset confirmation dialog) and improve styling (typography hierarchy, vertical rhythm, contrast).
+
+Work Log:
+- Read worklog.md — confirmed stable state at end of round 5 (7 quiz questions, 12 glossary terms, celebration overlay, risk flow diagram, methodology glossary, 17 audit components, 9/10 VLM polish).
+- QA via agent-browser on http://localhost:3000: confirmed no console errors, no hydration issues. All flows working (flag, reveal, quiz, celebration). Earlier transient `handleReset`/`toggleFlag` errors in dev log were Fast Refresh hiccups during editing — fully resolved in current state (200 responses only).
+- VLM baseline assessment on 3 screenshots: 7/10 with 4 cross-cutting improvement themes (typography hierarchy, vertical rhythm, contrast on tinted bgs, grid alignment).
+
+Implemented Round 6 changes:
+
+A. Styling polish (mandatory, via subagent Task 4-c)
+- audit-header.tsx: Added decorative gradient mesh overlay (emerald-500/5 + amber-500/5 radial gradients). Bumped H1 from text-3xl/4xl/5xl → text-4xl/5xl/6xl. Description darkened to text-slate-200 for AA contrast. Meta stats label text-[10px], value font-bold.
+- audit-analysis.tsx: Section h2 bumped to text-3xl sm:text-4xl font-bold tracking-tight. NEW top accent bar (h-1) on each constat card colored by severity. Card hover upgraded to hover:shadow-lg hover:-translate-y-1 duration-300. Synthèse h4 darkened to text-slate-700. Rec list items p-3 → p-4 with space-y-3. Body text darkened text-slate-600 → text-slate-700.
+- mission-briefing.tsx: NEW circular number badge per step (h-10 w-10 rounded-full bg-amber-100 text-2xl font-bold). Step titles bumped to text-base font-bold. Card gets border-t-2 border-t-amber-300. Step gap-3 → gap-6. Step descriptions darkened to text-slate-700.
+- investigation-panel.tsx: Mission Control heading text-base → text-2xl font-bold tracking-tight. Stat value text-2xl → text-3xl font-bold tabular-nums. Stat label text-[11px] → text-[10px] font-semibold uppercase tracking-wider. Reveal button h-12 text-base font-semibold shadow-lg shadow-emerald-500/20. NEW separator border-t between stats grid and problem groups.
+
+B. New features (mandatory)
+- B1. NEW component auditor-notebook.tsx (Task 4-a, ~390 lines): Floating button (right-6 bottom-24 z-40) with NotebookPen icon. Pulses (scale 1.0→1.05→1.0, 2.5s) when flagged logs exist but no notes yet. Spring-animated emerald badge counter. Slide-out Sheet (right, 480px desktop/full mobile) titled "Carnet d'audit". Hypothesis Textarea (4 rows, bg-amber-50/40). Per-log entries (10 logs, smart filter: discovery mode shows all, typing mode shows only flagged+noted). Per-log cards with #ID badge (rose if critical), Flag icon if flagged, time, user, truncated action (60 chars). 2-row Textarea per log. ScrollArea max-h-[60vh]. Framer Motion staggered entrance (delay i*0.04). localStorage key `audit-lab-notebook-v1` shape `{hypothesis, notes: Record<number, string>}`. Debounced 400ms saves. Footer: char count, "Effacer tout" + "Exporter" buttons. Empty state with 💡 hint.
+- B2. NEW component difficulty-selector.tsx (Task 4-b, ~263 lines): Exports `DifficultyMode` type, `DIFFICULTY_CONFIG` object, `DifficultySelector` component. 3 modes: Junior (emerald, 3 hints, 85% cap, -10%/hint), Senior (amber, 2 hints, 95% cap, -15%/hint), Manager (fuchsia, 0 hints, 100% cap, no penalty). Responsive 1→3 col grid. Each card: tinted circular icon, title, description, 3 mini-stats (Lightbulb/Target/TrendingDown). Selected state: ring-2 ring-offset-2 with accent + CheckCircle2 top-right. Lock behavior: opacity-60 + cursor-not-allowed + amber "Niveau verrouillé" notice badge. Static ACCENT_STYLES map to prevent Tailwind purging dynamic class names.
+- B3. NEW component tts-player.tsx (~140 lines): Inline audio player with 4 states (idle/loading/playing/error). POSTs to /api/tts with {text, voice:'tongtong', speed:1.0}. Receives WAV blob, creates object URL, plays via `new Audio(url)`. Auto-cleanup of audio + URL on unmount and on playback end. Visual states: Play icon (idle), Loader2 spinner (loading), Square stop icon (playing), Volume2 + red border (error). Sizes: sm (h-8) / md (h-10). Accessible aria-label, focus-visible ring.
+- B4. NEW API route /api/tts/route.ts (~95 lines): POST endpoint. Validates body {text, voice?, speed?}. Voice allowlist (tongtong/chuichui/xiaochen/jam/kazi/douji/luodo). Speed clamped [0.5, 2.0]. Text prepared (whitespace collapsed, hard-capped at 1024 chars). Dynamic import of z-ai-web-dev-sdk (server-only). Calls zai.audio.tts.create({input, voice, speed, response_format:'wav', stream:false}). Returns NextResponse with buffer + audio/wav content-type + 1-day cache. Error handling with 400/500 status codes.
+- B5. Wired TtsPlayer into audit-analysis.tsx constat header — narrates "Constat {code}. {title}. {summary}" per constat.
+- B6. Wired DifficultySelector into page.tsx after MissionBriefing. Difficulty mode state + persistence to localStorage. `difficultyLocked` flag = `flaggedIds.length > 0 || hintsUsed > 0 || revealed` (locks after first flag/hint/reveal).
+- B7. Wired AuditorNotebook into page.tsx (floating button, no-print wrapper).
+- B8. NEW reset confirmation dialog: AlertDialog with title "Réinitialiser la session d'audit ?", description showing current flaggedIds count + hintsUsed count, "Annuler" (cancel) + "Oui, réinitialiser" (rose-600 action) buttons. Wrapped in page.tsx. Reset handler now also clears difficultyMode.
+- B9. Updated investigation-panel.tsx: accepts new props (maxHints, accuracyCap, difficultyMode). Accuracy calc now `Math.min(accuracyCap, Math.max(0, rawAccuracy - hintPenalty))`. NEW difficulty mode badge next to precision badge — color-coded by mode (emerald/amber/fuchsia). Precision badge now shows cap "95% / 95%" when cap < 100%. HintSystem receives maxHints + hintPenaltyPct props.
+- B10. Updated hint-system.tsx: accepts optional hintPenaltyPct prop (default 15). NEW "Mode Manager: aucun indice disponible" message when maxHints=0. Penalty badge shows actual `-X%` from difficulty config.
+- B11. Updated page.tsx: Removed hardcoded MAX_HINTS constant, replaced with DEFAULT_HINT_PENALTY=15. handleUseHint respects difficulty mode's maxHints + hintPenaltyPct. handleReset split into handleResetRequest (opens dialog) + handleResetConfirm (clears state). NEW handleDifficultyChange with toast. handleExport report now includes accuracyCapPct, maxHintsAllowed, difficultyMode fields. accuracy calc applies accuracyCap.
+
+Verification Results (agent-browser):
+- ✅ Lint clean (0 errors, 0 warnings) after all changes.
+- ✅ Dev server stable — 200 responses only (no runtime errors after final edits). POST /api/tts 200 in 9.1s confirmed.
+- ✅ DifficultySelector: 3 cards render, clicking Senior selects it with toast "Niveau Senior sélectionné", badge appears in Mission Control, accuracy caps at 95% (verified via "Précision : 95% / 95%" badge).
+- ✅ Difficulty lock works: after flagging log #1, difficulty buttons become disabled (aria-disabled=true).
+- ✅ AuditorNotebook: floating button visible (pulsing when flags exist + no notes), opens Sheet on click. Hypothesis textarea + per-log textareas work. Char count updates live. localStorage persistence confirmed (`audit-lab-notebook-v1` shape verified). Footer "Effacer tout" + "Exporter" buttons present.
+- ✅ Reset confirmation dialog: opens on Reset click, shows "Réinitialiser la session d'audit ?" title + description with current flaggedIds/hintsUsed counts. Cancel closes without action. Confirm clears all state + difficulty mode + toast.
+- ✅ TTS narration: 3 "Écouter" buttons render in constat cards (only after reveal). Click → "Génération…" loading state → "Arrêter" playing state. Audio plays successfully (POST /api/tts 200 in 9.1s). Stop button works.
+- ✅ All previous features preserved: 7 quiz questions, 12 glossary terms, celebration overlay, risk flow diagram, methodology glossary, comparison heatmap, fraud timeline, keyboard shortcuts, print stylesheet, scroll progress bar, back-to-top button.
+- ✅ VLM assessment: 8.5/10 average (up from 7/10 baseline). Hero 8.5/10 (gradient mesh + bigger H1 + AA contrast), Difficulty 8.5/10 (clear selection state), Logs+Briefing 8.5/10 (better data density), Investigation 8.5/10 (larger stat cards).
+
+Stage Summary:
+- Files created: auditor-notebook.tsx (~390 lines), difficulty-selector.tsx (~263 lines), tts-player.tsx (~140 lines), /api/tts/route.ts (~95 lines).
+- Files modified: audit-header.tsx (gradient mesh + bigger H1 + AA contrast), audit-analysis.tsx (top accent bar + TtsPlayer + darkened text + bigger hover), mission-briefing.tsx (circular number badges + amber top border + bigger titles), investigation-panel.tsx (difficulty badge + bigger stats + accuracy cap display + maxHints/hintPenaltyPct props), hint-system.tsx (hintPenaltyPct prop + Manager mode message), page.tsx (Notebook + Difficulty + AlertDialog + reset split + difficulty state + accuracy cap + export report enrichment).
+- App now has 4 new major features: Auditor's Notebook (persistent notes), Difficulty Mode (3 levels with caps + penalties), TTS narration (server-side z-ai-web-dev-sdk), Reset confirmation dialog.
+- Polish lifted VLM score from 7/10 → 8.5/10 (+1.5 points).
+- All previous functionality preserved; no regressions. Total components: 21 (up from 17).
+
+Unresolved / Next steps (for next cron round):
+- PDF export (using pdf skill) — currently JSON only.
+- Additional audit scenarios (inventory, revenue, closing) as selectable case library.
+- Internationalization (EN/FR toggle).
+- Backend API + Prisma leaderboard for class scores.
+- Dark mode toggle (next-themes integration) — requires refactoring all components to use semantic colors.
+- Mobile table responsiveness: SoD matrix and comparison heatmap need horizontal scroll indicators or card-based alternatives on small screens.
+- Difficulty mode currently affects accuracy cap + hint count — could also affect time pressure (e.g. Manager mode has 5-min suggested time limit).
+- TTS chunking for longer constat narratives (currently truncated to 1024 chars).
+- VLM noted minor follow-up: amber top border on briefing header may be subtle in screenshots; could be thickened to border-t-4.

@@ -21,6 +21,10 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { HintSystem } from "@/components/audit/hint-system";
 import { AnimatedCounter } from "@/components/audit/scroll-utils";
+import {
+  DIFFICULTY_CONFIG,
+  type DifficultyMode,
+} from "@/components/audit/difficulty-selector";
 
 interface Props {
   flaggedIds: number[];
@@ -30,6 +34,9 @@ interface Props {
   elapsedSeconds: number;
   hintPenalty: number;
   hintsUsed: number;
+  maxHints: number;
+  accuracyCap: number;
+  difficultyMode: DifficultyMode | null;
   revealedHintIds: number[];
   onToggleReveal: () => void;
   onToggleTimedMode: () => void;
@@ -53,6 +60,9 @@ export function InvestigationPanel({
   elapsedSeconds,
   hintPenalty,
   hintsUsed,
+  maxHints,
+  accuracyCap,
+  difficultyMode,
   revealedHintIds,
   onToggleReveal,
   onToggleTimedMode,
@@ -70,7 +80,10 @@ export function InvestigationPanel({
     correctFlags + falsePositives > 0
       ? Math.round((correctFlags / (correctFlags + falsePositives)) * 100)
       : 0;
-  const accuracy = Math.max(0, rawAccuracy - hintPenalty);
+  const accuracy = Math.min(
+    accuracyCap,
+    Math.max(0, rawAccuracy - hintPenalty)
+  );
 
   return (
     <section id="investigation" className="scroll-mt-20 border-t border-slate-200 bg-white">
@@ -90,7 +103,7 @@ export function InvestigationPanel({
                 <Gauge className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-base font-bold leading-tight text-slate-900">
+                <h3 className="text-2xl font-bold tracking-tight text-slate-900">
                   Mission Control
                 </h3>
                 <p className="text-[11px] text-slate-500">
@@ -155,17 +168,34 @@ export function InvestigationPanel({
           <div className="grid gap-0 lg:grid-cols-[1.3fr_1fr]">
             {/* LEFT — Stats + problem groups */}
             <div className="border-b border-slate-200 p-5 sm:p-6 lg:border-b-0 lg:border-r">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                   <Flag className="h-4 w-4 text-emerald-600" />
                   Tableau de bord
                 </h4>
-                <Badge
-                  variant="outline"
-                  className="border-slate-200 bg-slate-50 text-slate-600"
-                >
-                  Précision : {accuracy}%{hintPenalty > 0 && <span className="ml-1 text-amber-600">(-{hintPenalty}% indices)</span>}
-                </Badge>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {difficultyMode && (
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "border-slate-200 bg-white text-slate-700",
+                        difficultyMode === "junior" && "border-emerald-200 bg-emerald-50 text-emerald-700",
+                        difficultyMode === "senior" && "border-amber-200 bg-amber-50 text-amber-700",
+                        difficultyMode === "manager" && "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700"
+                      )}
+                      title={`Niveau ${DIFFICULTY_CONFIG[difficultyMode].label} · Plafond ${accuracyCap}% · ${maxHints} indice(s)`}
+                    >
+                      {DIFFICULTY_CONFIG[difficultyMode].label}
+                    </Badge>
+                  )}
+                  <Badge
+                    variant="outline"
+                    className="border-slate-200 bg-slate-50 text-slate-600"
+                  >
+                    Précision : {accuracy}%{hintPenalty > 0 && <span className="ml-1 text-amber-600">(-{hintPenalty}%)</span>}
+                    {accuracyCap < 100 && <span className="ml-1 text-slate-400">/ {accuracyCap}%</span>}
+                  </Badge>
+                </div>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2.5">
@@ -175,7 +205,7 @@ export function InvestigationPanel({
               </div>
 
               {/* Groupes par problème */}
-              <div className="mt-5 space-y-2">
+              <div className="mt-6 border-t border-slate-100 pt-4 space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Progression par problème
                 </p>
@@ -267,7 +297,8 @@ export function InvestigationPanel({
                   flaggedIds={flaggedIds}
                   revealed={revealed}
                   hintsUsed={hintsUsed}
-                  maxHints={3}
+                  maxHints={maxHints}
+                  hintPenaltyPct={difficultyMode ? DIFFICULTY_CONFIG[difficultyMode].hintPenaltyPct : 15}
                   revealedHintIds={revealedHintIds}
                   onUseHint={onUseHint}
                 />
@@ -309,7 +340,7 @@ export function InvestigationPanel({
                 <Button
                   onClick={onToggleReveal}
                   size="lg"
-                  className="w-full bg-emerald-500 text-white hover:bg-emerald-400"
+                  className="h-12 w-full bg-emerald-500 text-base font-semibold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
                 >
                   {revealed ? (
                     <>
@@ -374,11 +405,11 @@ function Stat({
     rose: "text-rose-700 bg-rose-50 border-rose-200",
   };
   return (
-    <div className={cn("rounded-xl border p-3 text-center transition-all duration-200 hover:shadow-md hover:-translate-y-0.5", colorMap[color])}>
-      <div className="text-2xl font-bold tabular-nums">
+    <div className={cn("rounded-xl border p-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md", colorMap[color])}>
+      <div className="text-3xl font-bold tabular-nums">
         {animated ? <AnimatedCounter value={value} className="tabular-nums" /> : value}
       </div>
-      <div className="mt-0.5 text-[11px] font-medium leading-tight">{label}</div>
+      <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</div>
     </div>
   );
 }
