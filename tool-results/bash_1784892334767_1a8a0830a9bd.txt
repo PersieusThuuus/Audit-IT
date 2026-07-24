@@ -1,0 +1,890 @@
+✓ Done
+✓ Done
+- banner
+  - generic
+    - heading "Dossier d'auditTechFinance Corp" [level=1, ref=e5]
+- main
+  - generic
+    - generic
+      - heading "Briefing de mission" [level=2, ref=e112]
+      - paragraph
+        - StaticText "Tu es "
+        - strong
+        - StaticText " sur la mission TechFinance Corp. On te confie l'extraction d'une journée d'activité ERP. À toi de détecter les anomalies avant de lire l'analyse finale."
+    - generic
+      - generic
+        - StaticText "1"
+        - StaticText "Observe"
+        - paragraph
+      - generic
+        - StaticText "2"
+        - StaticText "Signale"
+        - paragraph
+      - generic
+        - StaticText "3"
+        - StaticText "Analyse"
+        - paragraph
+          - StaticText "Découvre ensuite l'analyse de l'auditeur senior : constats SoD, PAM, lien avec SOX/COSO, recommandations."
+  - StaticText "Niveau d'expérience"
+  - heading "Choisis ton niveau d'audit" [level=2, ref=e6]
+  - paragraph
+    - StaticText "Ton choix détermine les indices disponibles et le plafond de précision. Verrouillé dès le premier signalement."
+  - button "Junior 3 indices disponibles · Précision plafonnée à 85% 3 indice(s) max Plafond 85% -10% / indice" [disabled, ref=e7]
+    - heading "Junior" [level=3, ref=e46]
+    - paragraph
+    - list
+  - button "Senior 2 indices · Précision plafonnée à 95% 2 indice(s) max Plafond 95% -15% / indice" [disabled, ref=e8]
+    - heading "Senior" [level=3, ref=e47]
+    - paragraph
+    - list
+  - button "Manager Aucun indice · Précision 100% possible Aucun indice Plafond 100% Sans pénalité" [disabled, ref=e9]
+    - heading "Manager" [level=3, ref=e48]
+    - paragraph
+    - list
+  - StaticText "Niveau verrouillé — termine la session et réinitialise pour changer."
+  - heading "Journal d'activité ERP" [level=2, ref=e10]
+  - paragraph
+    - StaticText "Extrait du SIEM consolidé — 15 octobre 2023 ·10 entrées·3 signalées"
+  - textbox "Filtrer (utilisateur, module, IP…)" [ref=e49]
+  - button "Signalées" [ref=e11]
+  - generic
+    - StaticText "#"
+    - StaticText "HEURE"
+    - StaticText "UTILISATEUR"
+    - StaticText "DÉPARTEMENT"
+    - StaticText "ACTION EFFECTUÉE"
+    - StaticText "MODULE"
+    - StaticText "ADRESSE IP"
+    - StaticText "ACTIONS"
+    - button "#01 03:00 Admin_IT PAM Direction Informatique Connexion au module d'administration (hors heures ouvrées) Administration 41.203.77.14 Voir les détails" [ref=e50]
+      - button "Voir les détails" [ref=e113]
+    - button "#02 03:08 Admin_IT PAM Direction Informatique Ajout du rôle « Validation des paiements » au compte M.Dubois Sécurité / Droits d'accès 41.203.77.14 Voir les détails" [ref=e51]
+      - button "Voir les détails" [ref=e114]
+    - button "#03 08:12 M.Dubois SoD Comptabilité Fournisseurs Création de la fiche fournisseur « ConsultingPro SARL » Fournisseurs (AP) 192.168.1.45 Voir les détails" [ref=e52]
+      - button "Voir les détails" [ref=e115]
+    - button "#04 08:45 M.Dubois SoD Comptabilité Fournisseurs Saisie de la facture FA-2023-8842 — 12 500 € Factures fournisseurs 192.168.1.45 Voir les détails" [ref=e53]
+      - button "Voir les détails" [ref=e116]
+    - button "#05 09:30 M.Petit Trésorerie Connexion au module de paiement (consultation, aucune action) Trésorerie 192.168.1.78 Voir les détails" [ref=e54]
+      - button "Voir les détails" [ref=e117]
+    - button "#06 10:15 M.Dubois SoD Comptabilité Fournisseurs Validation et lancement du virement FA-2023-8842 Paiements 192.168.1.45 Voir les détails" [ref=e55]
+      - button "Voir les détails" [ref=e118]
+    - button "#07 10:22 Système Override — (processus automatique) 🚫 Paiement bloqué : dépassement de seuil (contrôle automatique > 10 000 €) Contrôles automatiques — Voir les détails" [ref=e56]
+      - StaticText "🚫 Paiement bloqué : dépassement de seuil (contrôle automatique > 10 000 €)"
+      - button "Voir les détails" [ref=e119]
+    - button "#08 10:40 Admin_IT Override Direction Informatique 🔓 Déblocage manuel du paiement FA-2023-8842 (contournement du contrôle) Contrôles / Paramétrage 192.168.1.10 Voir les détails" [ref=e57]
+      - button "Voir les détails" [ref=e120]
+    - button "#09 11:05 M.Lambert Achats Saisie d'une commande fournisseur C-2023-3321 Achats 192.168.1.92 Voir les détails" [ref=e58]
+      - button "Voir les détails" [ref=e121]
+    - button "#10 14:20 M.Garcia Comptabilité Clients Validation d'une remise commerciale client (-5%) Clients (AR) 192.168.1.61 Voir les détails" [ref=e59]
+      - button "Voir les détails" [ref=e122]
+  - StaticText "Information"
+  - StaticText "À surveiller"
+  - StaticText "Critique"
+  - StaticText "Hors heures ouvrées"
+  - StaticText "IP inhabituelle"
+  - StaticText "Voir détails"
+  - heading "Mission Control" [level=3, ref=e12]
+  - paragraph
+    - StaticText "Pilote ton investigation et révèle l'analyse"
+  - LabelText [ref=e13] clickable [cursor:pointer]
+    - StaticText "Mode chronométré"
+  - switch "Mode chronométré" [checked=false, ref=e14]
+  - button "Réinitialiser" [ref=e15]
+  - button "Exporter" [ref=e16]
+  - button "Imprimer" [ref=e17]
+  - heading "Tableau de bord" [level=4, ref=e18]
+  - StaticText "Précision : "
+  - StaticText "100"
+  - StaticText "%"
+  - StaticText "3"
+  - StaticText "DÉTECTÉES"
+  - StaticText "0"
+  - StaticText "FAUX POSITIFS"
+  - StaticText "4"
+  - StaticText "MANQUÉES"
+  - paragraph
+    - StaticText "PROGRESSION PAR PROBLÈME"
+  - StaticText "P1"
+  - StaticText "Conflit SoD"
+  - StaticText "3"
+  - StaticText "4"
+  - StaticText "6"
+  - StaticText "P2"
+  - StaticText "Accès PAM suspect"
+  - StaticText "1"
+  - StaticText "2"
+  - StaticText "P3"
+  - StaticText "Contournement"
+  - StaticText "7"
+  - StaticText "8"
+  - paragraph
+    - strong
+    - StaticText " un problème peut nécessiter de signaler plusieurs logs liés. Réfléchis au "
+    - emphasis
+    - StaticText " derrière chaque groupe d'événements."
+  - generic
+    - StaticText "RAPPORT DE L'AUDITEUR"
+    - heading "Analyse dévoilée" [level=4, ref=e60]
+    - paragraph
+    - button "Masquer l'analyse" [ref=e61]
+    - paragraph
+      - StaticText "Score final : 3 / 7 anomalies · précision 100%"
+  - StaticText "Analyse de l'auditeur senior"
+  - heading "Constats & recommandations" [level=2, ref=e19]
+  - paragraph
+    - StaticText "Trois constats structurent ce dossier : un conflit de séparation des tâches, un accès à privilège suspect, et le lien avec les normes SOX / COSO."
+  - heading "Analyse verrouillée" [level=3, ref=e20]
+  - paragraph
+    - StaticText "Termine d'abord ton investigation sur les logs ci-dessus, puis révèle l'analyse de l'auditeur senior depuis le tableau de bord."
+  - heading "Synthèse du cas — TechFinance Corp" [level=2, ref=e21]
+  - StaticText "Risque CRITIQUE"
+  - paragraph
+    - StaticText "ENTITÉ"
+  - paragraph
+    - StaticText "TechFinance Corp"
+  - paragraph
+    - StaticText "PÉRIODE"
+  - paragraph
+    - StaticText "15 oct. 2023"
+  - paragraph
+    - StaticText "PÉRIMÈTRE"
+  - paragraph
+    - StaticText "ERP financier"
+  - StaticText "3"
+  - paragraph
+    - StaticText "Constats d'audit identifiés"
+  - paragraph
+    - StaticText "Chaque constat représente une deficiency dans le système de contrôle interne"
+  - paragraph
+    - StaticText "CONCLUSION PRINCIPALE"
+  - paragraph
+    - StaticText "L'audit de TechFinance Corp révèle une chaîne causale de trois vulnérabilités interconnectées : l'abus PAM (MITRE ATT&CK T1078) a permis le conflit SoD (ghost vendor), qui a nécessité le contournement du contrôle de paiement (material weakness potentielle SOX 404). Les contrôles ITGC (accès logique) et les contrôles applicatifs (SoD matrix, Maker-Checker) présentent des design et operating deficiencies simultanées — COSO #3 est"
+    - emphasis
+    - StaticText " sur ce périmètre."
+  - paragraph
+    - StaticText "CONSTATS DÉTAILLÉS"
+  - paragraph
+    - StaticText "Conflit de Séparation des Tâches (SoD)"
+  - paragraph
+    - StaticText "M.Dubois a cumulé 3 tâches incompatibles : création fournisseur, saisie facture, lancement paiement — schéma complet de fraude au fournisseur fictif (ghost vendor)."
+  - paragraph
+    - StaticText "Abus de compte privilégié (PAM)"
+  - paragraph
+    - StaticText "Admin_IT s'est connecté à 03h00 depuis une IP externe (41.203.77.14) et a modifié les droits de M.Dubois sans contrôle des 4 yeux — pattern MITRE ATT&CK T1078."
+  - paragraph
+    - StaticText "Contournement de contrôle clé (SOX Override)"
+  - paragraph
+    - StaticText "Admin_IT a débloqué manuellement le paiement bloqué par le contrôle automatique (> 10 000 €), neutralisant un key control SOX — potentiel material weakness."
+  - paragraph
+    - StaticText "ACTIONS RECOMMANDÉES"
+  - paragraph
+    - StaticText "Documenter les 3 constats dans le rapport d'audit avec classification SOX 404 (deficiency vs material weakness)"
+  - paragraph
+    - StaticText "Implémenter une matrice SoD dans l'ERP avec règles de conflit automatiques (Maker-Checker obligatoire)"
+  - paragraph
+    - StaticText "Déployer un PAM vault avec MFA, session recording et whitelist IP pour tous les comptes privilégiés"
+  - paragraph
+    - StaticText "Mettre en place un CCM (continuous controls monitoring) pour détecter les contournements de contrôles en temps réel"
+  - StaticText "Chaîne de vulnérabilités"
+  - heading "Comment les 3 problèmes sontcausalement liés" [level=2, ref=e22]
+    - StaticText "Comment les 3 problèmes sont"
+    - emphasis
+  - paragraph
+    - StaticText "Chaque problème est un"
+    - strong
+    - StaticText " pour le suivant — sans PAM, le conflit SoD n'aurait pas pu se constituer ; sans SoD, le contournement n'aurait pas de transaction à débloquer."
+  - StaticText "P2"
+  - StaticText "Accès à Privilège Suspect"
+  - paragraph
+    - StaticText "Connexion nocturne + modification de droits sans 4 yeux — crée le terrain pour le conflit SoD."
+  - StaticText "LOGS:"
+  - StaticText "#"
+  - StaticText "1"
+  - StaticText "#"
+  - StaticText "2"
+  - StaticText "PERMET"
+  - StaticText "P1"
+  - StaticText "Conflit de Séparation des Tâches"
+  - paragraph
+    - StaticText "Cumul de 3 tâches incompatibles par M.Dubois — rend le contournement de contrôle possible."
+  - StaticText "LOGS:"
+  - StaticText "#"
+  - StaticText "3"
+  - StaticText "#"
+  - StaticText "4"
+  - StaticText "#"
+  - StaticText "6"
+  - StaticText "PERMET"
+  - StaticText "P3"
+  - StaticText "Contournement de Contrôle"
+  - paragraph
+    - StaticText "Déblocage manuel du paiement par Admin_IT — neutralise le key control SOX."
+  - StaticText "LOGS:"
+  - StaticText "#"
+  - StaticText "7"
+  - StaticText "#"
+  - StaticText "8"
+  - paragraph
+    - StaticText "Leçon clé : l'audit traque leschaînes causales, pas les symptômes isolés"
+  - paragraph
+    - StaticText "PAM "
+    - strong
+    - StaticText " SoD : sans la modification de droits (log #2), M.Dubois n'aurait jamais pu cumuler les tâches incompatibles. SoD "
+    - strong
+    - StaticText " Override : sans le conflit et le paiement bloqué (logs #6–#7), il n'y aurait rien à débloquer. L'auditeur doit "
+    - emphasis
+    - StaticText " — chaque maillon est une condition nécessaire pour le suivant. Rompre "
+    - strong
+    - StaticText " (ex. : PAM Vault + MFA) aurait empêché toute la chaîne."
+  - region "Traçabilité de la fraude — Du pivot PAM au déblocage interdit" [ref=e2]
+    - StaticText "Chaîne de preuves"
+    - heading "Traçabilité de la fraude — Du pivot PAM au déblocage interdit" [level=2, ref=e23]
+    - paragraph
+    - StaticText "P2"
+    - StaticText " — "
+    - StaticText "INTRUSION PAM"
+    - paragraph
+    - StaticText "#01"
+    - StaticText "P2"
+    - StaticText "03:00"
+    - StaticText "Admin_IT"
+    - paragraph
+    - StaticText "#02"
+    - StaticText "P2"
+    - StaticText "03:08"
+    - StaticText "Admin_IT"
+    - paragraph
+    - StaticText "P1"
+    - StaticText " — "
+    - StaticText "CONFLIT SOD"
+    - paragraph
+    - StaticText "#03"
+    - StaticText "P1"
+    - StaticText "08:12"
+    - StaticText "M.Dubois"
+    - paragraph
+    - StaticText "#04"
+    - StaticText "P1"
+    - StaticText "08:45"
+    - StaticText "M.Dubois"
+    - paragraph
+    - StaticText "#06"
+    - StaticText "P1"
+    - StaticText "10:15"
+    - StaticText "M.Dubois"
+    - paragraph
+    - StaticText "P3"
+    - StaticText " — "
+    - StaticText "CONTOURNEMENT"
+    - paragraph
+    - StaticText "#07"
+    - StaticText "P3"
+    - StaticText "10:22"
+    - StaticText "Système"
+    - paragraph
+    - StaticText "#08"
+    - StaticText "P3"
+    - StaticText "10:40"
+    - StaticText "Admin_IT"
+    - paragraph
+    - paragraph
+    - paragraph
+      - StaticText "L'auditeur croise trois dimensions indépendantes : "
+    - paragraph
+  - StaticText "Chronologie"
+  - heading "L'histoire de la fraude — vue chronologique" [level=2, ref=e24]
+  - paragraph
+    - StaticText "Comment les 3 problèmes se sont enchaînés le 15 octobre 2023. Comprendre le "
+    - emphasis
+    - StaticText " est essentiel pour un auditeur — les événements ne sont pas isolés, ils forment une chaîne."
+  - generic
+    - generic
+    - generic
+    - generic
+    - generic
+    - generic
+    - generic
+    - generic
+  - paragraph
+    - StaticText "Leçon : l'audit n'audit pas des événements isolés"
+  - paragraph
+    - StaticText "La connexion PAM à 03h00 a "
+    - strong
+    - StaticText " le conflit SoD (ajout du rôle à M.Dubois), qui a "
+    - strong
+    - StaticText " le contournement du contrôle de paiement. C'est une chaîne de vulnérabilités — l'auditeur doit tracer le scénario complet, pas seulement les symptômes individuels."
+  - StaticText "Radar des menaces"
+  - heading "Cartographie des risques — vue radar" [level=2, ref=e25]
+  - paragraph
+    - StaticText "Distribution des 3 catégories de menaces identifiées. Chaque segment reflète la sévérité du risque. Les lignes connectent les logs constitutifs de chaque groupe."
+  - generic
+    - image
+    - StaticText "Conflit SoD"
+    - StaticText "("
+    - StaticText "85"
+    - StaticText "%)"
+    - StaticText "Abus PAM"
+    - StaticText "("
+    - StaticText "90"
+    - StaticText "%)"
+    - StaticText "Contournement"
+    - StaticText "("
+    - StaticText "95"
+    - StaticText "%)"
+  - generic [ref=e26] clickable [cursor:pointer, onclick]
+    - StaticText "Conflit SoD"
+    - StaticText "Sévérité "
+    - StaticText "85"
+    - StaticText "%"
+    - generic
+    - generic
+    - generic
+  - generic [ref=e27] clickable [cursor:pointer, onclick]
+    - StaticText "Abus PAM"
+    - StaticText "Sévérité "
+    - StaticText "90"
+    - StaticText "%"
+    - generic
+    - generic
+  - generic [ref=e28] clickable [cursor:pointer, onclick]
+    - StaticText "Contournement"
+    - StaticText "Sévérité "
+    - StaticText "95"
+    - StaticText "%"
+    - generic
+    - generic
+  - paragraph
+    - StaticText "Liaison inter-groupe : les menaces sont interconnectées"
+  - paragraph
+    - StaticText "L'abus PAM (03h00) a permis le conflit SoD (ajout du rôle à M.Dubois), qui a nécessité le contournement du contrôle (10h40). C'est une chaîne causale — chaque menace nourrit la suivante."
+  - StaticText "Cas réels"
+  - heading "Parallèles avec des affaires réelles" [level=2, ref=e29]
+  - paragraph
+    - StaticText "Le scénario TechFinance Corp n'est pas fictionnel — chaque problème correspond à un"
+    - strong
+    - StaticText ". Comprendre ces parallèles permet à l'auditeur de reconnaître les patterns dans le terrain."
+  - heading "Satyam Computer Services" [level=3, ref=e30]
+  - StaticText "("
+  - StaticText "2009"
+  - StaticText ")"
+  - StaticText "P1"
+  - StaticText "Critique"
+  - paragraph
+    - StaticText "Fraude de 1 Md$ — le président Ramalinga Raju a créé des fournisseurs fictifs et falsifié les comptes pendant des années. Les conflits de séparation des tâches ont permis à une seule personne de créer, valider et payer des factures sans contrôle."
+  - paragraph
+    - StaticText "LIEN AVEC TECHFINANCE CORP"
+  - paragraph
+    - strong
+    - StaticText " M.Dubois cumule les tâches création fournisseur + saisie facture + validation paiement — exactement le schéma Satyam : un seul individu contrôle toute la chaîne de paiement."
+  - paragraph
+    - strong
+    - StaticText " La SoD est la première ligne de défense contre la fraude fournisseur. Sans elle, un employé malveillant peut créer des ghost vendors et siphonner des fonds."
+  - heading "Wirecard AG" [level=3, ref=e31]
+  - StaticText "("
+  - StaticText "2020"
+  - StaticText ")"
+  - StaticText "P3"
+  - StaticText "Critique"
+  - paragraph
+    - StaticText "Fraude de 1,9 Md€ — Wirecard a fabriqué des revenus fictifs dans des entités offshore et contourné tous les contrôles internes pendant plus d'une décennie. Les auditeurs externes (EY) n'ont pas vérifié les comptes escrowés."
+  - paragraph
+    - StaticText "LIEN AVEC TECHFINANCE CORP"
+  - paragraph
+    - strong
+    - StaticText " Admin_IT débloque manuellement le paiement — Wirecard a aussi contourné ses contrôles internes. Dans les deux cas, un individu avec des privilèges élevés neutralise un contrôle clé."
+  - paragraph
+    - strong
+    - StaticText " Un contrôle qui peut être contourné par un seul individu n'est pas un contrôle efficace. L'auditeur doit tester la résilience des contrôles face aux overrides."
+  - heading "Enron & WorldCom" [level=3, ref=e32]
+  - StaticText "("
+  - StaticText "2001–2002"
+  - StaticText ")"
+  - StaticText "SOX/COSO"
+  - StaticText "Majeur"
+  - paragraph
+    - StaticText "Les scandales Enron (manipulation comptaire, sociétés de chemin) et WorldCom (capitalisation de charges opératoires) ont révélé des failles systémiques dans le contrôle interne — catalyseurs directs de la loi SOX (Sarbanes-Oxley Act)."
+  - paragraph
+    - StaticText "LIEN AVEC TECHFINANCE CORP"
+  - paragraph
+    - strong
+    - StaticText " TechFinance Corp illustre exactement les types de failles (SoD, override, ICFR) que SOX 302/404 et COSO cherchent à prévenir. Le déblocage du paiement est un material weakness typique."
+  - paragraph
+    - strong
+    - StaticText " SOX et COSO existent parce que des affaires comme Enron et WorldCom ont démontré que les contrôles internes sans test rigoureux sont des façades. L'auditeur ne certifie pas la procédure, il certifie son efficacité."
+  - heading "Cas PAM — MITRE ATT&CK T1078" [level=3, ref=e33]
+  - StaticText "("
+  - StaticText "Récurrent"
+  - StaticText ")"
+  - StaticText "P2"
+  - StaticText "Élevé"
+  - paragraph
+    - StaticText "Le tactic T1078 (Valid Accounts) de MITRE ATT&CK décrit l'utilisation de comptes légitimes compromis. L'accès nocturne depuis une IP externe sans MFA ni PAM Vault est un pattern classique de compromission de comptes à privilèges."
+  - paragraph
+    - StaticText "LIEN AVEC TECHFINANCE CORP"
+  - paragraph
+    - strong
+    - StaticText " Admin_IT se connecte à 03h00 depuis une IP externe (41.203.77.14) — pattern T1078 : un compte privilégié utilisé hors politique, sans PAM Vault, sans MFA, hors heures ouvrées."
+  - paragraph
+    - strong
+    - StaticText " Les comptes à privilèges sont la cible #1 des attaquants. Sans PAM Vault (rotation, session recording) et MFA, un seul compromis permet toute la chaîne d'abus."
+  - paragraph
+    - StaticText "Synthèse : la fiction est la réalité"
+  - paragraph
+    - StaticText "TechFinance Corp synthétise en une journée les"
+    - strong
+    - StaticText " de Satyam, les"
+    - strong
+    - StaticText " documentés par MITRE ATT&CK, les"
+    - strong
+    - StaticText " de Wirecard, et les"
+    - strong
+    - StaticText " qui ont motivé SOX/COSO. L'auditeur qui reconnaît ces patterns dans le terrain est celui qui"
+    - emphasis
+    - StaticText ", pas celui qui "
+    - emphasis
+    - StaticText "."
+  - StaticText "Comparaison"
+  - heading "Ton investigation vs. l'attendu" [level=2, ref=e34]
+  - paragraph
+    - StaticText "Vue détaillée log par log : ce que tu as signalé, ce que l'auditeur attendait, et le verdict. Un excellent moyen de calibrer ton œil d'auditeur."
+  - StaticText "RAPPEL (SENSIBILITÉ)"
+  - paragraph
+    - StaticText "43%"
+  - paragraph
+    - StaticText "3/7 anomalies trouvées"
+  - StaticText "PRÉCISION"
+  - paragraph
+    - StaticText "100%"
+  - paragraph
+    - StaticText "3 justes / 3 signalés"
+  - StaticText "FAUX POSITIFS"
+  - paragraph
+    - StaticText "0"
+  - paragraph
+    - StaticText "logs sains signalés"
+  - StaticText "ANOMALIES MANQUÉES"
+  - paragraph
+    - StaticText "4"
+  - paragraph
+    - StaticText "à revoir"
+  - StaticText "#"
+  - StaticText "HEURE"
+  - StaticText "ÉVÉNEMENT"
+  - StaticText "TON VERDICT"
+  - StaticText "STATUT"
+  - generic
+    - StaticText "#01"
+  - StaticText "03:00"
+  - paragraph
+    - StaticText "Admin_IT · Connexion au module d'administration (hors heures ouvrées)"
+  - StaticText "🚩"
+  - StaticText "Tu as signalé"
+  - StaticText "PAM"
+  - StaticText "Détecté"
+  - generic
+    - StaticText "#02"
+  - StaticText "03:08"
+  - paragraph
+    - StaticText "Admin_IT · Ajout du rôle « Validation des paiements » au compte M.Dubois"
+  - StaticText "🚩"
+  - StaticText "Tu as signalé"
+  - StaticText "PAM"
+  - StaticText "Détecté"
+  - generic
+    - StaticText "#03"
+  - StaticText "08:12"
+  - paragraph
+    - StaticText "M.Dubois · Création de la fiche fournisseur « ConsultingPro SARL »"
+  - StaticText "🚩"
+  - StaticText "Tu as signalé"
+  - StaticText "SoD"
+  - StaticText "Détecté"
+  - generic
+    - StaticText "#04"
+  - StaticText "08:45"
+  - paragraph
+    - StaticText "M.Dubois · Saisie de la facture FA-2023-8842 — 12 500 €"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "SoD"
+  - StaticText "Manqué"
+  - generic
+    - StaticText "#05"
+  - StaticText "09:30"
+  - paragraph
+    - StaticText "M.Petit · Connexion au module de paiement (consultation, aucune action)"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "Correctement ignoré"
+  - generic
+    - StaticText "#06"
+  - StaticText "10:15"
+  - paragraph
+    - StaticText "M.Dubois · Validation et lancement du virement FA-2023-8842"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "SoD"
+  - StaticText "Manqué"
+  - generic
+    - StaticText "#07"
+  - StaticText "10:22"
+  - paragraph
+    - StaticText "Système · 🚫 Paiement bloqué : dépassement de seuil (contrôle automatique > 10 000 €)"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "Override"
+  - StaticText "Manqué"
+  - generic
+    - StaticText "#08"
+  - StaticText "10:40"
+  - paragraph
+    - StaticText "Admin_IT · 🔓 Déblocage manuel du paiement FA-2023-8842 (contournement du contrôle)"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "Override"
+  - StaticText "Manqué"
+  - generic
+    - StaticText "#09"
+  - StaticText "11:05"
+  - paragraph
+    - StaticText "M.Lambert · Saisie d'une commande fournisseur C-2023-3321"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "Correctement ignoré"
+  - generic
+    - StaticText "#10"
+  - StaticText "14:20"
+  - paragraph
+    - StaticText "M.Garcia · Validation d'une remise commerciale client (-5%)"
+  - StaticText "—"
+  - StaticText "Tu as ignoré"
+  - StaticText "Correctement ignoré"
+  - generic
+    - StaticText "Lecture : 🚩 = tu as signalé · les badges Détecté / Manqué / Faux positif indiquent la qualité de ton investigation par rapport à l'attendu auditeur."
+  - heading "Feedback pédagogique" [level=3, ref=e35]
+  - paragraph
+    - StaticText "Si ton rappel est bas"
+  - paragraph
+    - StaticText "Tu manques des anomalies critiques. Revois les patterns : connexions hors heures, IP inhabituelles, cumul de tâches par un même utilisateur."
+  - paragraph
+    - StaticText "Si ta précision est basse"
+  - paragraph
+    - StaticText "Tu signales trop de faux positifs. Affine : un log « info » n'est pas forcément une anomalie — cherche le scénario frauduleux derrière."
+  - paragraph
+    - StaticText "Si tu as tout bon"
+  - paragraph
+    - StaticText "Excellent œil d'auditeur ! Tu es prêt à passer aux cycles plus complexes (revenus, inventaire, clôture)."
+  - StaticText "Cadres normatifs"
+  - heading "Matrice SoD & mapping COSO" [level=2, ref=e36]
+  - paragraph
+    - StaticText "Deux outils visuels pour ancrer les constats dans les référentiels professionnels : la cartographie d'accès (qui fait quoi) et le mapping des 5 composantes COSO."
+  - heading "Cartographie d'accès — Matrice SoD 2D" [level=3, ref=e37]
+  - paragraph
+    - StaticText "Qui détient quelle tâche ? Les cellules rouges signalent un cumul interdit."
+  - StaticText "Détenu — OK"
+  - StaticText "Conflit SoD"
+  - StaticText "Non détenu"
+  - StaticText "UTILISATEUR"
+  - StaticText "Créer Fourn."
+  - StaticText "Modif RIB"
+  - StaticText "Saisie Fact."
+  - StaticText "Valider Paiement"
+  - StaticText "Admin IT"
+  - StaticText "Tx Financière"
+  - paragraph
+    - StaticText "M.Dubois"
+  - paragraph
+    - StaticText "Comptabilité Fournisseurs"
+  - paragraph
+    - StaticText "M.Petit"
+  - paragraph
+    - StaticText "Trésorerie"
+  - paragraph
+    - StaticText "Admin_IT"
+  - paragraph
+    - StaticText "Direction Informatique"
+  - StaticText "CONFLITS SOD DÉTECTÉS DANS CE CAS"
+  - list
+    - listitem [level=1]
+    - listitem [level=1]
+    - listitem [level=1]
+    - listitem [level=1]
+  - generic
+    - StaticText "Bonne pratique : appliquer un contrôle Maker-Checker (4 yeux) sur chaque couple de tâches exclusives. La matrice SoD doit être revue trimestriellement via un outil de revue des droits."
+  - heading "Mapping COSO — Santé des 5 composantes" [level=3, ref=e38]
+  - paragraph
+    - StaticText "Le COSO est le cadre reconnu par la SEC / PCAOB pour SOX 404."
+  - paragraph
+    - StaticText "1. Environnement de contrôle"
+  - paragraph
+    - StaticText "Culture, intégrité, structure organisationnelle."
+  - StaticText "Défaillant"
+  - paragraph
+    - StaticText "→ La culture ne valorise pas suffisamment la SoD ; un admin peut outrepasser les règles sans sanction."
+  - paragraph
+    - StaticText "2. Évaluation des risques"
+  - paragraph
+    - StaticText "Identification et analyse des risques atteignant les objectifs."
+  - StaticText "Fragile"
+  - paragraph
+    - StaticText "→ Le risque de fraude fournisseur et le risque de compromission PAM ne sont pas correctement cartographiés."
+  - paragraph
+    - StaticText "3. Activités de contrôle"
+  - paragraph
+    - StaticText "Politiques et procédures pour maîtriser les risques."
+  - StaticText "Défaillant"
+  - paragraph
+    - StaticText "→ Absence de Maker-Checker / SoD matrix + possibilité de contournement manuel = design deficiency."
+  - paragraph
+    - StaticText "4. Information & communication"
+  - paragraph
+    - StaticText "Circulation de l'information pertinente en temps voulu."
+  - StaticText "Fragile"
+  - paragraph
+    - StaticText "→ Aucune alerte automatique déclenchée lors de la connexion nocturne de Admin_IT à 03:00."
+  - paragraph
+    - StaticText "5. Surveillance (Monitoring)"
+  - paragraph
+    - StaticText "Surveillance continue et évaluations ponctuelles des contrôles."
+  - StaticText "Défaillant"
+  - paragraph
+    - StaticText "→ Les revues de logs et de droits privilégiés ne sont pas opérées en continu."
+  - StaticText "Pourquoi auditer l'IT ?"
+  - heading "Sans contrôles IT, pas d'assurance d'audit raisonnable" [level=3, ref=e39]
+  - paragraph
+    - StaticText "Les systèmes d'information "
+    - strong
+    - StaticText " des états financiers. Un auditeur financier audite donc le système qui produit les chiffres, pas seulement les chiffres eux-mêmes. C'est l'approche "
+    - emphasis
+    - StaticText "."
+  - paragraph
+    - StaticText "SOX 302"
+  - paragraph
+    - StaticText "Certification direction"
+  - paragraph
+    - StaticText "Le CEO et CFO certifient personnellement la fiabilité des états financiers."
+  - paragraph
+    - StaticText "SOX 404"
+  - paragraph
+    - StaticText "ICFR + opinion auditeur"
+  - paragraph
+    - StaticText "Documentation, tests et certification des contrôles internes sur le reporting financier."
+  - StaticText "Référentiel"
+  - heading "Méthodologie d'audit — Glossaire des concepts clés" [level=2, ref=e40]
+  - paragraph
+    - StaticText "Les termes et acronymes rencontrés dans cette simulation sont expliqués ci-dessous. Chaque définition renvoie au cadre normatif ou au type de contrôle concerné — un vocabulaire essentiel pour tout auditeur IT et financier."
+  - paragraph
+    - StaticText "SoD"
+  - StaticText "SoD/Contrôles"
+  - paragraph
+    - StaticText "Séparation des tâches"
+  - paragraph
+    - StaticText "Principe selon lequel aucun individu ne doit contrôler toutes les phases d'un processus critique. Prévient la fraude en exigeant plusieurs personnes pour les transactions clés."
+  - paragraph
+    - StaticText "PAM"
+  - StaticText "PAM/Accès"
+  - paragraph
+    - StaticText "Privileged Access Management"
+  - paragraph
+    - StaticText "Cadre de contrôle, surveillance et audit des accès aux systèmes critiques par les utilisateurs privilégiés (admins, super-users)."
+  - paragraph
+    - StaticText "ITGC"
+  - StaticText "SoD/Contrôles"
+  - paragraph
+    - StaticText "IT General Controls"
+  - paragraph
+    - StaticText "Contrôles sur l'environnement IT qui soutiennent le fonctionnement reliable des systèmes d'information (contrôles d'accès, gestion des changements, opérations)."
+  - paragraph
+    - StaticText "ICFR"
+  - StaticText "SOX/COSO/Référentiels"
+  - paragraph
+    - StaticText "Internal Control over Financial Reporting"
+  - paragraph
+    - StaticText "Processus conçu pour fournir une assurance raisonnable sur la fiabilité du reporting financier et la préparation des états financiers (SOX 404)."
+  - paragraph
+    - StaticText "Maker-Checker"
+  - StaticText "SoD/Contrôles"
+  - paragraph
+    - StaticText "Maker-Checker"
+  - paragraph
+    - StaticText "Principe de double contrôle exigeant que toute transaction ou changement soit initié par une personne et approuvé par une personne différente (principe des 4 yeux)."
+  - paragraph
+    - StaticText "3-Way"
+  - StaticText "SoD/Contrôles"
+  - paragraph
+    - StaticText "3-Way Matching"
+  - paragraph
+    - StaticText "Procédure de contrôle qui rapproche commande, réception de marchandises et facture avant d'autoriser le paiement."
+  - paragraph
+    - StaticText "Ghost Vendor"
+  - StaticText "Fraude"
+  - paragraph
+    - StaticText "Fournisseur fantôme"
+  - paragraph
+    - StaticText "Fournisseur fictif créé dans le fichier des fournisseurs pour détourner des fonds — un schéma classique de fraude lorsque la SoD est violée."
+  - paragraph
+    - StaticText "Key Control"
+  - StaticText "SoD/Contrôles"
+  - paragraph
+    - StaticText "Contrôle clé"
+  - paragraph
+    - StaticText "Contrôle critique pour prévenir ou détecter des anomalies significatives dans les états financiers."
+  - paragraph
+    - StaticText "Material Weakness"
+  - StaticText "SOX/COSO/Référentiels"
+  - paragraph
+    - StaticText "Défaillance significative"
+  - paragraph
+    - StaticText "Déficience dans l'ICFR telle qu'il existe une possibilité raisonnable qu'une anomalie significative ne soit pas prévenue ou détectée en temps utile."
+  - paragraph
+    - StaticText "MITRE ATT&CK T1078"
+  - StaticText "PAM/Accès"
+  - paragraph
+    - StaticText "Valid Accounts"
+  - paragraph
+    - StaticText "T1078 — Utilisation de comptes valids par un adversaire pour obtenir un accès initial, une persistance et une élévation de privilèges."
+  - paragraph
+    - StaticText "COSO"
+  - StaticText "SOX/COSO/Référentiels"
+  - paragraph
+    - StaticText "COSO Framework"
+  - paragraph
+    - StaticText "Modèle à 5 composantes (Environnement de contrôle, Évaluation des risques, Activités de contrôle, Information & Communication, Surveillance) — reconnu par SEC/PCAOB pour SOX 404."
+  - paragraph
+    - StaticText "SOX"
+  - StaticText "SOX/COSO/Référentiels"
+  - paragraph
+    - StaticText "Sarbanes-Oxley"
+  - paragraph
+    - StaticText "Loi américaine (2002) exigeant la certification CEO/CFO (§302) et l'attestation ICFR (§404) pour les sociétés publiques."
+  - StaticText "Badges d'audit"
+  - heading "Badges d'accomplissement" [level=2, ref=e41]
+  - paragraph
+    - StaticText "Les badges débloqués témoignent de tes compétences d'auditeur. Continue à explorer pour les débloquer tous !"
+  - StaticText "4"
+  - StaticText "/"
+  - StaticText "9"
+  - generic
+    - image "Premier Signalement"
+    - paragraph
+    - StaticText "Débloqué"
+    - paragraph
+  - generic
+    - image "Œil Aiguisé"
+    - paragraph
+    - StaticText "Débloqué"
+    - paragraph
+  - generic
+    - paragraph
+    - StaticText "Verrouillé"
+    - paragraph
+  - generic
+    - image "Détecteur PAM"
+    - paragraph
+    - StaticText "Débloqué"
+    - paragraph
+  - generic
+    - paragraph
+    - StaticText "Verrouillé"
+    - paragraph
+  - generic
+    - paragraph
+    - StaticText "Verrouillé"
+    - paragraph
+  - generic
+    - paragraph
+    - StaticText "Verrouillé"
+    - paragraph
+  - generic
+    - paragraph
+    - StaticText "Verrouillé"
+    - paragraph
+  - generic
+    - image "Sans Indices"
+    - paragraph
+    - StaticText "Débloqué"
+    - paragraph
+  - StaticText "Auto-évaluation"
+  - heading "Teste ta compréhension" [level=2, ref=e42]
+  - paragraph
+    - StaticText "10 questions pour ancrer les concepts clés de ce cas d'audit."
+  - generic
+    - StaticText "1"
+    - heading "En classant les 3 problèmes par gravité d'audit (mineur → critique), quel est le bon ordre ?" [level=3, ref=e62]
+    - button "A Conflit SoD < Accès PAM < Contournement de contrôle" [ref=e63]
+    - button "B Contournement < SoD < PAM" [ref=e64]
+    - button "C PAM < SoD < Contournement" [ref=e65]
+    - button "D SoD < Contournement < PAM" [ref=e66]
+  - generic
+    - StaticText "2"
+    - heading "Quel test d'audit complémentaire lancer pour confirmer/infirmer la fraude au fournisseur fictif ?" [level=3, ref=e67]
+    - button "A Analyse de la bande passante réseau" [ref=e68]
+    - button "B Rapprochement bancaire + confirmation directe des fournisseurs + analyse du RIB" [ref=e69]
+    - button "C Comptage physique des stocks" [ref=e70]
+    - button "D Test de performance de l'ERP" [ref=e71]
+  - generic
+    - StaticText "3"
+    - heading "Pourquoi un auditeur financier s'intéresse-t-il aux contrôles IT (ITGC) ?" [level=3, ref=e72]
+    - button "A Parce que l'IT coûte cher à l'entreprise" [ref=e73]
+    - button "B Parce que les systèmes d'information génèrent les chiffres des états financiers" [ref=e74]
+    - button "C Parce que la loi l'oblige à auditer l'informatique" [ref=e75]
+    - button "D Parce que l'IT est un service comme un autre" [ref=e76]
+  - generic
+    - StaticText "4"
+    - heading "Quelle est la différence entre une « deficiency » et une « material weakness » en SOX 404 ?" [level=3, ref=e77]
+    - button "A Une deficiency est un petit bug IT, une material weakness est un problème comptable" [ref=e78]
+    - button "B Une deficiency est un défaut de contrôle ; elle devient material weakness si il existe une probabilité raisonnable qu'une erreur matérielle ne soit pas détectée" [ref=e79]
+    - button "C Material weakness et deficiency sont synonymes — les deux nécessitent une disclosure publique" [ref=e80]
+    - button "D Une deficiency affecte seulement l'audit interne, une material weakness affecte l'audit externe" [ref=e81]
+  - generic
+    - StaticText "5"
+    - heading "Dans ce cas, quel contrôle ITGC spécifique est défaillant pour le problème PAM (logs #1, #2) ?" [level=3, ref=e82]
+    - button "A Contrôle de changement (change management) — les modifications de droits ne sont pas documentées/approuvées" [ref=e83]
+    - button "B Contrôle d'accès logique — absence de MFA, de session recording et de PAM vault pour les comptes privilégiés" [ref=e84]
+    - button "C Contrôle d'exploitation (IT ops) — les sauvegardes ne sont pas testées" [ref=e85]
+    - button "D Contrôle de développement — le code de l'ERP a des vulnérabilités" [ref=e86]
+  - generic
+    - StaticText "6"
+    - heading "Dans le cas TechFinance, quel contrôle organisationnel spécifique aurait empêché la fraude au fournisseur fictif si il avait été correctement implémenté ?" [level=3, ref=e87]
+    - button "A Un contrôle de changement (change management) sur les modifications de l'ERP" [ref=e88]
+    - button "B Le principe du Maker-Checker (validation par un second collaborateur indépendant) sur la création de fournisseur et le paiement" [ref=e89]
+    - button "C Un rapprochement automatique des comptes (auto-reconciliation)" [ref=e90]
+    - button "D Un audit physique des stocks" [ref=e91]
+  - generic
+    - StaticText "7"
+    - heading "Quelle approche d'audit aurait détecté le contournement du contrôle de paiement (log #8) en temps réel plutôt que lors d'un test trimestriel ?" [level=3, ref=e92]
+    - button "A Un test d'audit SoD trimestriel avec un outil de revue des droits" [ref=e93]
+    - button "B Le continuous controls monitoring (CCM) — surveillance automatique en temps réel des contournements de contrôles clés" [ref=e94]
+    - button "C Une revue annuelle des états financiers par l'auditeur externe" [ref=e95]
+    - button "D Un inventaire physique tournant des actifs" [ref=e96]
+  - generic
+    - StaticText "8"
+    - heading "La technique MITRE ATT&CK T1078 (Valid Accounts) décrit l'utilisation de comptes légitimes compromis. Comment ce pattern se manifeste-t-il dans le problème PAM de TechFinance ?" [level=3, ref=e97]
+    - button "A T1078 ne concerne que les comptes de service automatisés, pas les comptes admin humains" [ref=e98]
+    - button "B Admin_IT utilise un compte légitime (non compromis par un attaquant externe) depuis une IP suspecte en dehors des heures ouvrées, ce qui correspond au sous-technique T1078.004 (Cloud Accounts) abusive" [ref=e99]
+    - button "C Admin_IT utilise un compte privilégié légitime depuis une IP externe inhabituelle à 03h00, illustrant T1078.002 (Domain Accounts) — un compte valide est exploité sans MFA ni session recording, rendant l'accès indiscernable d'une activité normale" [ref=e100]
+    - button "D T1078 s'applique uniquement aux environnements cloud et ne concerne pas les ERP on-premise comme TechFinance" [ref=e101]
+  - generic
+    - StaticText "9"
+    - heading "Le three-way matching (rapprochement triple : commande + facture + bon de livraison) est un contrôle clé du cycle achats. Comment son absence ou défaillance contribue-t-elle au risque de fraude dans le cas TechFinance ?" [level=3, ref=e102]
+    - button "A Le three-way matching est un contrôle IT qui vérifie la conformité des données dans l'ERP — il n'a aucune pertinence pour la fraude fournisseur" [ref=e103]
+    - button "B Le three-way matching aurait détecté que la facture FA-2023-8842 (12 500 €) n'avait ni commande d'achat ni bon de livraison associé, empêchant le paiement d'un fournisseur créé le même jour sans preuve de service réel" [ref=e104]
+    - button "C Le three-way matching concerne uniquement les quantités physiques reçues et ne s'applique pas aux services de consulting comme ConsultingPro SARL" [ref=e105]
+    - button "D Le three-way matching est un contrôle cosmétique — la vraie protection est le rapprochement bancaire seul" [ref=e106]
+  - generic
+    - StaticText "10"
+    - heading "Le composant COSO #3 (Control Activities) comprend les politiques et procédures mise en œuvre pour maîtriser les risques. Dans le cas TechFinance, comment la matrice SoD se rapporte-t-elle spécifiquement à ce composant ?" [level=3, ref=e107]
+    - button "A La matrice SoD appartient au composant COSO #1 (Control Environment) car elle reflète la culture organisationnelle" [ref=e108]
+    - button "B La matrice SoD est un Control Activity (COSO #3) : elle est une procédure spécifique de prévention des conflits de tâches — son absence de implémentation et de monitoring constitue une design deficiency et une operating deficiency simultanées" [ref=e109]
+      - StaticText "La matrice SoD est un Control Activity (COSO #3) : elle est une procédure spécifique de prévention des conflits de tâches — son absence de implémentation et de monitoring constitue une design deficiency et une operating deficiency simultanées"
+    - button "C La matrice SoD est un composant de COSO #5 (Monitoring) car elle surveille les droits d'accès en continu" [ref=e110]
+    - button "D La matrice SoD est un concept purement IT qui n'a pas de place dans le framework COSO" [ref=e111]
+  - button "Valider mes réponses" [disabled, ref=e43]
+- button [ref=e44]
+- generic
+  - button "Ouvrir le carnet d'audit" [ref=e3]
+  - button "Guide d'audit" [ref=e4]
+- status "Statistiques d'audit en direct"
+  - button "Masquer le Command Center" [ref=e45]
+- region "Notifications (F8)" [ref=e1]
+- button "Open Next.js Dev Tools" [expanded=false, ref=e123]

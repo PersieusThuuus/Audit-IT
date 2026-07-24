@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Flag,
@@ -60,6 +60,10 @@ const problemLabels: Record<string, { short: string; color: string }> = {
 export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, revealed }: Props) {
   const [query, setQuery] = useState("");
   const [onlyFlagged, setOnlyFlagged] = useState(false);
+  const [popFlagId, setPopFlagId] = useState<number | null>(null);
+  const [popEyeId, setPopEyeId] = useState<number | null>(null);
+  const [shimmerRowId, setShimmerRowId] = useState<number | null>(null);
+  const shimmerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const filtered = useMemo(() => {
     return logs.filter((l) => {
@@ -75,6 +79,24 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
       );
     });
   }, [logs, query, onlyFlagged, flaggedIds]);
+
+  const handleFlag = useCallback((id: number) => {
+    setPopFlagId(id);
+    onToggleFlag(id);
+    setTimeout(() => setPopFlagId(null), 400);
+  }, [onToggleFlag]);
+
+  const handleEye = useCallback((id: number) => {
+    setPopEyeId(id);
+    setTimeout(() => setPopEyeId(null), 300);
+    onViewDetail(id);
+  }, [onViewDetail]);
+
+  const handleRowHover = useCallback((id: number) => {
+    if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
+    setShimmerRowId(id);
+    shimmerTimerRef.current = setTimeout(() => setShimmerRowId(null), 800);
+  }, []);
 
   return (
     <section id="logs" className="scroll-mt-20">
@@ -138,7 +160,16 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
         </div>
 
         {/* Tableau */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:border-slate-300">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:border-slate-300">
+          {/* Scan-line surveillance overlay */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden z-10" aria-hidden="true">
+            <motion.div
+              className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent"
+              animate={{ top: ["0%", "100%", "0%"] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+            />
+          </div>
+
           {/* En-tête colonnes */}
           <div className="hidden grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 lg:grid">
             <div className="text-center">#</div>
@@ -164,43 +195,68 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
           {/* Lignes */}
           <div className="divide-y divide-slate-100">
             <AnimatePresence>
-              {filtered.map((log) => {
+              {filtered.map((log, index) => {
                 const flagged = flaggedIds.includes(log.id);
                 const sev = severityStyles[log.severity];
                 const isCritical = log.severity === "critical";
                 const shouldPulse = !revealed && isCritical && !flagged;
+                const isCriticalRevealed = isCritical && revealed;
+                const isShimmerRow = shimmerRowId === log.id;
+                const isPopFlag = popFlagId === log.id;
+                const isPopEye = popEyeId === log.id;
                 return (
                   <motion.button
                     key={log.id}
                     layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, height: 0 }}
-                    onClick={() => onToggleFlag(log.id)}
+                    transition={{ duration: 0.3, delay: index * 0.04 }}
+                    onClick={() => handleFlag(log.id)}
+                    onMouseEnter={() => handleRowHover(log.id)}
                     title={`Log #${log.id.toString().padStart(2, "0")} · ${log.time} · ${log.user} — ${log.action}${log.afterHours ? " (hors heures)" : ""}${log.ipSuspicious ? " (IP suspecte)" : ""}`}
                     className={cn(
-                      "group relative grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-all duration-200 hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3",
+                      "group relative grid w-full cursor-pointer grid-cols-1 gap-2 px-4 py-3 text-left transition-all duration-200 hover:bg-slate-50 lg:grid-cols-[56px_70px_1fr_1fr_1.6fr_1fr_120px_80px] lg:items-center lg:gap-3 overflow-hidden",
                       sev.row,
                       flagged && "ring-2 ring-inset ring-emerald-400/60 bg-emerald-50/30",
                       shouldPulse && "animate-pulse-subtle",
-                      isCritical &&
-                        revealed &&
-                        "bg-rose-50/70 ring-1 ring-inset ring-rose-200"
+                      isCriticalRevealed && "animate-critical-glow"
                     )}
                   >
-                    {/* Hover accent bar — slides in from left edge */}
+                    {/* Hover shimmer overlay — faint gradient sliding through */}
+                    {isShimmerRow && (
+                      <span
+                        className="animate-shimmer-slide absolute inset-0 z-0 pointer-events-none bg-gradient-to-r from-transparent via-emerald-100/20 to-transparent"
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    {/* Hover accent bar — slides in from left edge with glow */}
+                    <motion.span
+                      className={cn(
+                        "pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0",
+                        flagged ? "bg-emerald-500" : isCritical ? "bg-rose-400" : "bg-slate-400",
+                      )}
+                      aria-hidden="true"
+                      initial={{ scaleY: 0 }}
+                      whileHover={{ scaleY: 1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                    {/* Static accent bar for hover via CSS group-hover as fallback */}
                     <span
                       className={cn(
                         "pointer-events-none absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 transition-transform duration-300 group-hover:scale-y-100",
-                        flagged ? "bg-emerald-500" : isCritical ? "bg-rose-400" : "bg-slate-400",
+                        flagged ? "bg-emerald-500 shadow-[2px_0_6px_rgba(16,185,129,0.3)]" : isCritical ? "bg-rose-400 shadow-[2px_0_6px_rgba(244,63,94,0.25)]" : "bg-slate-400 shadow-[2px_0_4px_rgba(100,116,139,0.15)]",
                       )}
                       aria-hidden="true"
                     />
                     {/* Numéro + pastille gravité */}
                     <div className="flex items-center gap-2 lg:justify-center">
-                      <span
+                      <motion.span
                         className={cn("h-2 w-2 shrink-0 rounded-full", sev.dot)}
                         title={log.severity}
+                        whileHover={{ scale: 1.6 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 15 }}
                       />
                       <span className="font-mono text-xs text-slate-400">
                         #{log.id.toString().padStart(2, "0")}
@@ -292,38 +348,42 @@ export function LogsTable({ logs, flaggedIds, onToggleFlag, onViewDetail, reveal
 
                     {/* Actions: view detail + flag */}
                     <div className="flex items-center justify-end gap-1">
-                      <span
+                      <motion.span
                         role="button"
                         tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
-                          onViewDetail(log.id);
+                          handleEye(log.id);
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.stopPropagation();
-                            onViewDetail(log.id);
+                            handleEye(log.id);
                           }
                         }}
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 transition-all hover:border-slate-300 hover:text-slate-600 hover:bg-slate-50"
                         title="Voir les détails"
+                        animate={isPopEye ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.25, type: "spring", stiffness: 400 }}
                       >
                         <Eye className="h-3.5 w-3.5" />
-                      </span>
-                      <span
+                      </motion.span>
+                      <motion.span
                         className={cn(
                           "flex h-7 w-7 items-center justify-center rounded-md border transition-all",
                           flagged
                             ? "border-emerald-500 bg-emerald-500 text-white"
                             : "border-slate-200 bg-white text-slate-400 group-hover:border-slate-300 group-hover:text-slate-600"
                         )}
+                        animate={isPopFlag ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.3, type: "spring", stiffness: 350 }}
                       >
                         {flagged ? (
                           <Flag className="h-3.5 w-3.5" />
                         ) : (
                           <FlagOff className="h-3.5 w-3.5" />
                         )}
-                      </span>
+                      </motion.span>
                     </div>
                   </motion.button>
                 );

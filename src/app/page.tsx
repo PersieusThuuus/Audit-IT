@@ -39,6 +39,9 @@ import { SectionDivider } from "@/components/audit/section-divider";
 import { EvidenceChainGraph } from "@/components/audit/evidence-chain-graph";
 import { KeyboardShortcutsHelp } from "@/components/audit/keyboard-shortcuts-help";
 import { AuditReportPrint } from "@/components/audit/audit-report-print";
+import { RiskRadar } from "@/components/audit/risk-radar";
+import { AuditGuide } from "@/components/audit/audit-guide";
+import { CaseSynopsis } from "@/components/audit/case-synopsis";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -525,6 +528,10 @@ export default function Home() {
 
         <AuditAnalysis constats={constats} revealed={revealed} />
 
+        {revealed && <SectionDivider variant="emerald" label="Synthèse" />}
+
+        <CaseSynopsis revealed={revealed} />
+
         {revealed && <SectionDivider variant="rose" label="Chaîne causale" />}
 
         <RiskFlowDiagram revealed={revealed} />
@@ -536,6 +543,10 @@ export default function Home() {
         {revealed && <SectionDivider variant="fuchsia" label="Chronologie" />}
 
         <FraudTimeline revealed={revealed} />
+
+        {revealed && <SectionDivider variant="fuchsia" label="Radar" />}
+
+        <RiskRadar revealed={revealed} />
 
         {revealed && <SectionDivider variant="teal" label="Cas réels" />}
 
@@ -636,6 +647,7 @@ export default function Home() {
       {/* Auditor's Notebook — floating button + slide-out drawer */}
       <div className="no-print">
         <AuditorNotebook flaggedIds={flaggedIds} />
+        <AuditGuide />
       </div>
 
       {/* Audit Command Center — sticky floating mini-dashboard */}

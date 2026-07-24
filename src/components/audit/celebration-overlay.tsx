@@ -39,23 +39,23 @@ interface Particle {
 }
 
 // ── Canvas confetti engine ─────────────────────────────────────────────
-function createParticle(canvasW: number, canvasH: number): Particle {
+function createParticle(canvasW: number, canvasH: number, small: boolean = false): Particle {
   const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
   const shape: Particle["shape"] = ["rect", "circle", "strip"][Math.floor(Math.random() * 3)];
-  const sizeBase = shape === "strip" ? 3 : shape === "circle" ? 5 : 6;
-  const sizeVariance = shape === "strip" ? 2 : shape === "circle" ? 3 : 4;
+  const sizeBase = small ? (shape === "strip" ? 2 : shape === "circle" ? 3 : 4) : (shape === "strip" ? 3 : shape === "circle" ? 5 : 6);
+  const sizeVariance = small ? 1 : (shape === "strip" ? 2 : shape === "circle" ? 3 : 4);
 
   return {
     x: Math.random() * canvasW,
     y: -Math.random() * canvasH * 0.5, // start above the viewport
     w: sizeBase + Math.random() * sizeVariance,
-    h: shape === "strip" ? sizeBase + Math.random() * 6 : sizeBase + Math.random() * sizeVariance,
+    h: shape === "strip" ? sizeBase + Math.random() * (small ? 4 : 6) : sizeBase + Math.random() * sizeVariance,
     color: color.fill,
     rotation: Math.random() * 360,
-    rotationSpeed: (Math.random() - 0.5) * 8,
-    fallSpeed: 1.5 + Math.random() * 3,
-    driftSpeed: (Math.random() - 0.5) * 1.5,
-    opacity: 0.7 + Math.random() * 0.3,
+    rotationSpeed: (Math.random() - 0.5) * (small ? 6 : 8),
+    fallSpeed: (small ? 1.2 : 1.5) + Math.random() * (small ? 2 : 3),
+    driftSpeed: (Math.random() - 0.5) * (small ? 1 : 1.5),
+    opacity: 0.5 + Math.random() * (small ? 0.3 : 0.5),
     shape,
   };
 }
@@ -84,6 +84,75 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle) {
   ctx.restore();
 }
 
+// ── Sparkle burst component ────────────────────────────────────────────
+function SparkleBurst() {
+  const sparkles = useRef(
+    Array.from({ length: 6 }, (_, i) => ({
+      id: i,
+      angle: i * 60, // evenly spaced around 360deg
+      distance: 28 + Math.random() * 12,
+      size: 3 + Math.random() * 2,
+    }))
+  );
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-0" aria-hidden="true">
+      {sparkles.current.map((s) => (
+        <motion.div
+          key={s.id}
+          className="absolute left-1/2 top-1/2 rounded-full bg-emerald-400"
+          style={{
+            width: s.size,
+            height: s.size,
+          }}
+          initial={{
+            x: 0,
+            y: 0,
+            scale: 0,
+            opacity: 0,
+          }}
+          animate={{
+            x: Math.cos(s.angle * (Math.PI / 180)) * s.distance,
+            y: Math.sin(s.angle * (Math.PI / 180)) * s.distance,
+            scale: [0, 1.2, 0.5],
+            opacity: [0, 1, 0],
+          }}
+          transition={{
+            duration: 0.7,
+            delay: 0.3 + s.id * 0.05,
+            ease: "easeOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Wave text animation ────────────────────────────────────────────────
+function WaveText({ text, className }: { text: string; className?: string }) {
+  return (
+    <span className={className}>
+      {text.split("").map((char, i) => (
+        <motion.span
+          key={`${char}-${i}`}
+          className="inline-block"
+          animate={{
+            y: [0, -2, 0],
+          }}
+          transition={{
+            duration: 1.5,
+            repeat: Infinity,
+            delay: i * 0.05,
+            ease: "easeInOut",
+          }}
+        >
+          {char === " " ? "\u00A0" : char}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
 // ── Component ──────────────────────────────────────────────────────────
 export function CelebrationOverlay({
   perfectDetection,
@@ -97,6 +166,7 @@ export function CelebrationOverlay({
   const animFrameRef = useRef<number>(0);
   const confettiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const secondWaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Check sessionStorage on mount to avoid re-triggering
   useEffect(() => {
@@ -129,7 +199,7 @@ export function CelebrationOverlay({
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    // Create initial batch of particles
+    // Create initial batch of particles (first wave)
     const particleCount = 120;
     particlesRef.current = Array.from({ length: particleCount }, () =>
       createParticle(canvas.width, canvas.height)
@@ -160,6 +230,15 @@ export function CelebrationOverlay({
     };
 
     animFrameRef.current = requestAnimationFrame(animate);
+
+    // Second wave of confetti — smaller particles starting 1 second after the first
+    secondWaveTimerRef.current = setTimeout(() => {
+      const secondWaveCount = 60;
+      const newParticles = Array.from({ length: secondWaveCount }, () =>
+        createParticle(canvas.width, canvas.height, true) // small = true
+      );
+      particlesRef.current = [...particlesRef.current, ...newParticles];
+    }, 1000);
 
     // Stop confetti after 4 seconds
     confettiTimerRef.current = setTimeout(() => {
@@ -208,6 +287,9 @@ export function CelebrationOverlay({
       if (dismissTimerRef.current) {
         clearTimeout(dismissTimerRef.current);
       }
+      if (secondWaveTimerRef.current) {
+        clearTimeout(secondWaveTimerRef.current);
+      }
     };
   }, [shouldShow, startConfetti, dismiss]);
 
@@ -228,6 +310,11 @@ export function CelebrationOverlay({
   }, [shouldShow]);
 
   if (!shouldShow) return null;
+
+  const statsCards = [
+    { value: `${correctFlags}/${totalExpected}`, label: "Anomalies", borderColor: "border-emerald-200", bgColor: "bg-emerald-50", textColor: "text-emerald-700", subColor: "text-emerald-600" },
+    { value: `${accuracy}%`, label: "Précision", borderColor: "border-teal-200", bgColor: "bg-teal-50", textColor: "text-teal-700", subColor: "text-teal-600" },
+  ];
 
   return (
     <AnimatePresence>
@@ -252,7 +339,7 @@ export function CelebrationOverlay({
             aria-modal="true"
             aria-label="Celebration overlay"
           >
-            {/* Centered modal card */}
+            {/* Centered modal card with pulsing glow ring */}
             <motion.div
               initial={{ opacity: 0, scale: 0.7 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -263,10 +350,10 @@ export function CelebrationOverlay({
                 damping: 20,
                 delay: 0.15,
               }}
-              className="relative mx-4 max-w-md w-full rounded-2xl border border-emerald-300/30 bg-white p-6 sm:p-8 shadow-2xl text-center"
+              className="animate-glow-pulse relative mx-4 max-w-md w-full rounded-2xl border border-emerald-300/30 bg-white p-6 sm:p-8 shadow-2xl text-center overflow-hidden"
               onClick={(e) => e.stopPropagation()} // prevent backdrop click dismissing when clicking inside
             >
-              {/* Trophy icon */}
+              {/* Trophy icon with sparkle burst and animated gradient background */}
               <motion.div
                 initial={{ scale: 0, rotate: -30 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -276,19 +363,34 @@ export function CelebrationOverlay({
                   damping: 15,
                   delay: 0.3,
                 }}
-                className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100"
+                className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full overflow-hidden"
+                style={{ background: "linear-gradient(135deg, #d1fae5, #ccfbf1, #fef3c7, #d1fae5)" }}
               >
-                <Trophy className="h-8 w-8 text-emerald-600" />
+                {/* Animated rotating gradient on trophy circle */}
+                <motion.div
+                  className="absolute inset-0"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                  style={{
+                    background: "conic-gradient(from 0deg, #d1fae5, #ccfbf1, #fef3c7, #d1fae5)",
+                  }}
+                  aria-hidden="true"
+                />
+                {/* Static solid background so the rotating conic doesn't obscure the icon */}
+                <div className="absolute inset-0 bg-emerald-100 opacity-70" aria-hidden="true" />
+                {/* Sparkle burst around trophy */}
+                <SparkleBurst />
+                <Trophy className="relative z-10 h-8 w-8 text-emerald-600" />
               </motion.div>
 
-              {/* Title */}
+              {/* Title with wave text animation */}
               <motion.h2
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.45, duration: 0.4 }}
                 className="text-2xl sm:text-3xl font-bold text-slate-900"
               >
-                Investigation complète !{" "}
+                <WaveText text="Investigation complète ! " />
                 <span role="img" aria-label="celebration">
                   🎉
                 </span>
@@ -305,29 +407,34 @@ export function CelebrationOverlay({
                 œil d&apos;auditeur !
               </motion.p>
 
-              {/* Stats */}
+              {/* Stats with staggered entrance + bounce */}
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.75, duration: 0.4 }}
                 className="mt-5 flex items-center justify-center gap-4"
               >
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5">
-                  <div className="text-lg font-bold text-emerald-700 tabular-nums">
-                    {correctFlags}/{totalExpected}
-                  </div>
-                  <div className="text-[11px] font-medium text-emerald-600">
-                    Anomalies
-                  </div>
-                </div>
-                <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5">
-                  <div className="text-lg font-bold text-teal-700 tabular-nums">
-                    {accuracy}%
-                  </div>
-                  <div className="text-[11px] font-medium text-teal-600">
-                    Précision
-                  </div>
-                </div>
+                {statsCards.map((card, idx) => (
+                  <motion.div
+                    key={card.label}
+                    initial={{ opacity: 0, scale: 0.5, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 15,
+                      delay: 0.85 + idx * 0.12,
+                    }}
+                    className={cn("rounded-xl border px-4 py-2.5", card.borderColor, card.bgColor)}
+                  >
+                    <div className={cn("text-lg font-bold tabular-nums", card.textColor)}>
+                      {card.value}
+                    </div>
+                    <div className={cn("text-[11px] font-medium", card.subColor)}>
+                      {card.label}
+                    </div>
+                  </motion.div>
+                ))}
               </motion.div>
 
               {/* Dismiss hint */}

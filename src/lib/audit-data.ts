@@ -658,4 +658,46 @@ export const quizQuestions: QuizQuestion[] = [
     explanation:
       "Le CCM (continuous controls monitoring) surveille en temps réel les événements sensibles — comme le contournement d'un contrôle automatique de paiement. Un test trimestriel SoD aurait détecté le conflit de droits, mais pas le contournement du contrôle SOX en temps réel. Le CCM est la modernisation de l'audit interne : de périodique à continu.",
   },
+  {
+    id: 8,
+    question:
+      "La technique MITRE ATT&CK T1078 (Valid Accounts) décrit l'utilisation de comptes légitimes compromis. Comment ce pattern se manifeste-t-il dans le problème PAM de TechFinance ?",
+    options: [
+      "T1078 ne concerne que les comptes de service automatisés, pas les comptes admin humains",
+      "Admin_IT utilise un compte légitime (non compromis par un attaquant externe) depuis une IP suspecte en dehors des heures ouvrées, ce qui correspond au sous-technique T1078.004 (Cloud Accounts) abusive",
+      "Admin_IT utilise un compte privilégié légitime depuis une IP externe inhabituelle à 03h00, illustrant T1078.002 (Domain Accounts) — un compte valide est exploité sans MFA ni session recording, rendant l'accès indiscernable d'une activité normale",
+      "T1078 s'applique uniquement aux environnements cloud et ne concerne pas les ERP on-premise comme TechFinance",
+    ],
+    correct: 2,
+    explanation:
+      "MITRE ATT&CK T1078 (Valid Accounts) couvre l'utilisation de comptes existants (non créés par l'attaquant) pour accéder aux systèmes. Le sous-technique T1078.002 (Domain Accounts) correspond exactement au cas TechFinance : le compte Admin_IT est un compte légitime, mais son utilisation nocturne depuis une IP externe (41.203.77.14) sans MFA ni PAM vault rend cette activité indiscernable d'une intrusion. L'absence de contrôle d'accès logique (ITGC) — pas de whitelist IP, pas de session recording — permet à T1078 de rester non détecté, ce qui est le principe même de cette technique : l'attaquant (ou l'abus interne) utilise un compte valide, donc les alertes SIEM basées sur l'identité ne se déclenchent pas.",
+  },
+  {
+    id: 9,
+    question:
+      "Le three-way matching (rapprochement triple : commande + facture + bon de livraison) est un contrôle clé du cycle achats. Comment son absence ou défaillance contribue-t-elle au risque de fraude dans le cas TechFinance ?",
+    options: [
+      "Le three-way matching est un contrôle IT qui vérifie la conformité des données dans l'ERP — il n'a aucune pertinence pour la fraude fournisseur",
+      "Le three-way matching aurait détecté que la facture FA-2023-8842 (12 500 €) n'avait ni commande d'achat ni bon de livraison associé, empêchant le paiement d'un fournisseur créé le même jour sans preuve de service réel",
+      "Le three-way matching concerne uniquement les quantités physiques reçues et ne s'applique pas aux services de consulting comme ConsultingPro SARL",
+      "Le three-way matching est un contrôle cosmétique — la vraie protection est le rapprochement bancaire seul",
+    ],
+    correct: 1,
+    explanation:
+      "Le three-way matching (PO + invoice + delivery note) est un contrôle détectif clé du procure-to-pay cycle. Dans le cas TechFinance, M.Dubois a créé le fournisseur ConsultingPro SARL (log #3), saisi la facture FA-2023-8842 de 12 500 € (log #4) et lancé le paiement (log #6) — sans aucune commande d'achat préalable (PO) ni bon de livraison. Un three-way matching automatique aurait bloqué le paiement car les trois documents ne concordent pas : absence de PO = pas de besoin d'achat validé, absence de delivery note = pas de preuve de service reçu. Ce contrôle, combiné au Maker-Checker (Q6), formerait une double barrière contre les ghost vendors. Le contournement (log #8) a neutralisé le contrôle de seuil qui était le seul contrôle automatique en place.",
+  },
+  {
+    id: 10,
+    question:
+      "Le composant COSO #3 (Control Activities) comprend les politiques et procédures mise en œuvre pour maîtriser les risques. Dans le cas TechFinance, comment la matrice SoD se rapporte-t-elle spécifiquement à ce composant ?",
+    options: [
+      "La matrice SoD appartient au composant COSO #1 (Control Environment) car elle reflète la culture organisationnelle",
+      "La matrice SoD est un Control Activity (COSO #3) : elle est une procédure spécifique de prévention des conflits de tâches — son absence de implémentation et de monitoring constitue une design deficiency et une operating deficiency simultanées",
+      "La matrice SoD est un composant de COSO #5 (Monitoring) car elle surveille les droits d'accès en continu",
+      "La matrice SoD est un concept purement IT qui n'a pas de place dans le framework COSO",
+    ],
+    correct: 1,
+    explanation:
+      "COSO #3 (Control Activities) regroupe les politiques et procédures spécifiques déployées pour traiter les risques identifiés dans COSO #2. La matrice SoD est un Control Activity de type préventif : elle définit quelles tâches sont mutuellement exclusives et empêche leur cumul par un même utilisateur. Dans TechFinance, la matrice SoD (création fournisseur / saisie facture / validation paiement / admin IT / transaction financière) est absente du design (design deficiency — le contrôle n'existe pas dans l'ERP) ET mal opérée (operating deficiency — M.Dubois cumule 4 tâches incompatibles, Admin_IT cumule admin + transaction financière). Ces deux deficiencies simultanées sur un même Control Activity constituent un risque de material weakness au sens SOX 404.",
+  },
 ];

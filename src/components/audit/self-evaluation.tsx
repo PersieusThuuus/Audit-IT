@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Check, X, RotateCcw, Trophy } from "lucide-react";
 import { type QuizQuestion } from "@/lib/audit-data";
@@ -17,6 +18,45 @@ interface Props {
   onReset?: () => void;
 }
 
+// ── Confetti burst particles for correct answers ────────────────────
+function ConfettiBurst({ active }: { active: boolean }) {
+  const particles = useRef(
+    Array.from({ length: 5 }, (_, i) => ({
+      id: i,
+      angle: (i * 72) + Math.random() * 30, // spread evenly around 360deg
+      distance: 20 + Math.random() * 15,
+      size: 3 + Math.random() * 3,
+      color: ["#10b981", "#f59e0b", "#14b8a6", "#f43f5e", "#a855f7"][i],
+    }))
+  );
+
+  if (!active) return null;
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-20 overflow-visible" aria-hidden="true">
+      {particles.current.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute left-1/2 top-1/2 rounded-full"
+          style={{
+            width: p.size,
+            height: p.size,
+            backgroundColor: p.color,
+          }}
+          initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+          animate={{
+            x: Math.cos(p.angle * (Math.PI / 180)) * p.distance,
+            y: Math.sin(p.angle * (Math.PI / 180)) * p.distance,
+            scale: [0, 1, 0.5],
+            opacity: [1, 1, 0],
+          }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function SelfEvaluation({
   questions,
   externalAnswers,
@@ -27,16 +67,71 @@ export function SelfEvaluation({
 }: Props) {
   const answers = externalAnswers ?? {};
   const submitted = externalSubmitted ?? false;
+  const [selectedBounce, setSelectedBounce] = useState<{ qid: number; opt: number } | null>(null);
+  const [wrongShake, setWrongShake] = useState<{ qid: number; opt: number } | null>(null);
+  const [confettiQid, setConfettiQid] = useState<number | null>(null);
+  const [displayedScore, setDisplayedScore] = useState(0);
+  const prevAnswersRef = useRef(answers);
 
   const score = questions.filter(
     (q) => answers[q.id] === q.correct
   ).length;
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
   const allAnswered = questions.every((q) => answers[q.id] !== undefined);
 
-  const handleSelect = (qid: number, opt: number) => {
+  const handleSelect = useCallback((qid: number, opt: number) => {
     if (submitted) return;
+    setSelectedBounce({ qid, opt });
+    setTimeout(() => setSelectedBounce(null), 400);
     onAnswer?.(qid, opt);
-  };
+  }, [submitted, onAnswer]);
+
+  // Detect wrong answers after submission for shake animation
+  useEffect(() => {
+    if (submitted) {
+      questions.forEach((q) => {
+        const selected = answers[q.id];
+        if (selected !== undefined && selected !== q.correct) {
+          setWrongShake({ qid: q.id, opt: selected });
+        }
+      });
+      setTimeout(() => setWrongShake(null), 600);
+    }
+  }, [submitted, answers, questions]);
+
+  // Detect correct answers for confetti
+  useEffect(() => {
+    if (submitted) {
+      questions.forEach((q) => {
+        if (answers[q.id] === q.correct) {
+          setConfettiQid(q.id);
+        }
+      });
+      // Brief confetti display
+      setTimeout(() => setConfettiQid(null), 800);
+    }
+  }, [submitted, answers, questions]);
+
+  // Animated score reveal: count up from 0 to actual score
+  useEffect(() => {
+    if (!submitted) {
+      return;
+    }
+    const target = score;
+    if (target === 0) {
+      return;
+    }
+    let current = 0;
+    const stepTime = 600 / target; // total duration ~600ms
+    const timer = setInterval(() => {
+      current += 1;
+      setDisplayedScore(current);
+      if (current >= target) {
+        clearInterval(timer);
+      }
+    }, stepTime);
+    return () => clearInterval(timer);
+  }, [submitted, score]);
 
   const reset = () => {
     onReset?.();
@@ -49,12 +144,29 @@ export function SelfEvaluation({
         ? "text-amber-600"
         : "text-rose-600";
 
+  const progressPct = questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
+
   return (
     <section
       id="quiz"
       className="scroll-mt-20 border-t border-slate-200 bg-slate-50"
     >
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Animated progress bar showing how many questions answered vs total */}
+        <motion.div
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          style={{ transformOrigin: "left" }}
+          transition={{ duration: 0.4 }}
+          className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"
+        >
+          <motion.div
+            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400"
+            animate={{ width: `${progressPct}%` }}
+            transition={{ duration: 0.3 }}
+          />
+        </motion.div>
+
         <div className="mb-8 text-center">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -81,6 +193,7 @@ export function SelfEvaluation({
             const isCorrect = submitted && selected === q.correct;
             const isWrong =
               submitted && selected !== undefined && selected !== q.correct;
+            const isConfettiActive = confettiQid === q.id;
             return (
               <motion.div
                 key={q.id}
@@ -88,12 +201,21 @@ export function SelfEvaluation({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: qi * 0.08 }}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
               >
+                {/* Confetti burst overlay */}
+                <ConfettiBurst active={isConfettiActive} />
+
                 <div className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 font-mono text-xs font-bold text-white">
+                  {/* Staggered entrance animation on question number circles */}
+                  <motion.span
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 18, delay: qi * 0.06 }}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 font-mono text-xs font-bold text-white"
+                  >
                     {qi + 1}
-                  </span>
+                  </motion.span>
                   <h3 className="text-base font-semibold text-slate-900">
                     {q.question}
                   </h3>
@@ -104,13 +226,21 @@ export function SelfEvaluation({
                     const isSelected = selected === oi;
                     const showCorrect = submitted && oi === q.correct;
                     const showWrong = submitted && isSelected && oi !== q.correct;
+                    const isBouncing = selectedBounce?.qid === q.id && selectedBounce?.opt === oi;
+                    const isShaking = wrongShake?.qid === q.id && wrongShake?.opt === oi;
                     return (
-                      <button
+                      <motion.button
                         key={oi}
                         onClick={() => handleSelect(q.id, oi)}
                         disabled={submitted}
+                        animate={{
+                          scale: isBouncing ? [1, 1.05, 1] : 1,
+                          x: isShaking ? [0, -4, 4, -4, 4, 0] : 0,
+                        }}
+                        transition={{ duration: isBouncing ? 0.3 : isShaking ? 0.5 : 0.2 }}
+                        whileHover={!submitted ? { scale: 1.02, boxShadow: "0 2px 8px rgba(0,0,0,0.08)" } : {}}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-all",
+                          "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
                           !submitted &&
                             isSelected &&
                             "border-emerald-400 bg-emerald-50 text-slate-900",
@@ -146,7 +276,7 @@ export function SelfEvaluation({
                           )}
                         </span>
                         <span className="flex-1">{opt}</span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -196,7 +326,7 @@ export function SelfEvaluation({
                 <div>
                   <p className="text-sm text-slate-500">Ton score</p>
                   <p className={cn("text-2xl font-bold tabular-nums", scoreColor)}>
-                    {score} / {questions.length}
+                    {displayedScore} / {questions.length}
                   </p>
                 </div>
               </motion.div>

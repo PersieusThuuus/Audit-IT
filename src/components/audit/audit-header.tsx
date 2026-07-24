@@ -1,8 +1,11 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ShieldCheck, Building2, Calendar, FileSearch, ScrollText, Clock, Flame } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedCounter } from "@/components/audit/scroll-utils";
+import { cn } from "@/lib/utils";
 
 interface Props {
   flaggedCount: number;
@@ -19,6 +22,21 @@ function formatTime(s: number) {
 
 export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSeconds }: Props) {
   const pct = totalFindings > 0 ? (flaggedCount / totalFindings) * 100 : 0;
+  const [borderGradientPos, setBorderGradientPos] = useState(0);
+  const gradientTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Animated border gradient that slowly shifts
+  useEffect(() => {
+    gradientTimerRef.current = setInterval(() => {
+      setBorderGradientPos((prev) => (prev + 1) % 360);
+    }, 50);
+    return () => {
+      if (gradientTimerRef.current) clearInterval(gradientTimerRef.current);
+    };
+  }, []);
+
+  // Dynamic gradient for the stats card border
+  const gradientAngle = borderGradientPos;
 
   return (
     <header className="relative overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
@@ -47,17 +65,23 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             "radial-gradient(at 15% 20%, rgba(16,185,129,0.05) 0px, transparent 45%), radial-gradient(at 85% 80%, rgba(245,158,11,0.05) 0px, transparent 45%)",
         }}
       />
-      {/* Radar sweep — subtle rotating conic gradient suggesting "audit surveillance" */}
+      {/* Radar sweep — breathing animation (vary opacity over time) */}
       <motion.div
-        className="pointer-events-none absolute -right-40 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full opacity-[0.07]"
+        className="pointer-events-none absolute -right-40 top-1/2 h-[36rem] w-[36rem] -translate-y-1/2 rounded-full"
         style={{
           background:
             "conic-gradient(from 0deg, transparent 0deg, rgba(16,185,129,0.6) 30deg, transparent 60deg, transparent 360deg)",
           maskImage: "radial-gradient(circle, black 0%, transparent 70%)",
           WebkitMaskImage: "radial-gradient(circle, black 0%, transparent 70%)",
         }}
-        animate={{ rotate: 360 }}
-        transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+        animate={{ 
+          rotate: 360,
+          opacity: [0.07, 0.1, 0.07],
+        }}
+        transition={{ 
+          rotate: { duration: 12, repeat: Infinity, ease: "linear" },
+          opacity: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+        }}
         aria-hidden="true"
       />
       {/* Radar rings — concentric circles fading in/out */}
@@ -131,29 +155,48 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
             />
           </div>
 
-          {/* Stats cluster — progress + timer in one cohesive card */}
+          {/* Stats cluster — progress + timer in one cohesive card with animated border gradient */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md lg:min-w-[260px]"
+            className="shrink-0 rounded-2xl p-4 backdrop-blur-md lg:min-w-[260px] relative overflow-hidden"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              backgroundImage: `conic-gradient(from ${gradientAngle}deg at 50% 50%, rgba(16,185,129,0.15), rgba(20,184,166,0.15), rgba(16,185,129,0.15), rgba(20,184,166,0.15), rgba(16,185,129,0.15))`,
+            }}
           >
-            <div className={timedMode ? "grid grid-cols-2 gap-3" : "block"}>
+            {/* Inner card to keep background transparent while border gradient rotates */}
+            <div className="absolute inset-0 rounded-2xl bg-white/[0.03]" aria-hidden="true" />
+            <div className={cn("relative z-10", timedMode ? "grid grid-cols-2 gap-3" : "block")}>
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                   Anomalies signalées
                 </p>
                 <p className="mt-1 text-3xl font-bold tabular-nums text-emerald-200">
-                  {flaggedCount.toString().padStart(2, "0")}{" "}
-                  <span className="text-base text-slate-500">/ {totalFindings}</span>
+                  <AnimatedCounter value={flaggedCount} className="text-emerald-200" />
+                  <span className="text-base text-slate-500"> / {totalFindings}</span>
                 </p>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10 relative">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200"
+                    className="relative h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200 overflow-hidden"
                     initial={{ width: 0 }}
                     animate={{ width: `${pct}%` }}
                     transition={{ duration: 0.5 }}
-                  />
+                  >
+                    {/* Shimmer effect on progress bar */}
+                    <motion.div
+                      className="absolute inset-0"
+                      aria-hidden="true"
+                    >
+                      <motion.div
+                        className="absolute h-full w-[40%] bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                        animate={{ left: ["-40%", "120%"] }}
+                        transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                      />
+                    </motion.div>
+                  </motion.div>
                 </div>
               </div>
               {timedMode && (
@@ -192,8 +235,8 @@ export function AuditHeader({ flaggedCount, totalFindings, timedMode, elapsedSec
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.2 + idx * 0.08 }}
-              whileHover={{ y: -2 }}
-              className="group relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:border-emerald-400/30 hover:bg-emerald-500/[0.04]"
+              whileHover={{ y: -2, scale: 1.02 }}
+              className="group relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:border-emerald-400/30 hover:bg-emerald-500/[0.04] hover:shadow-lg hover:shadow-emerald-500/5"
             >
               {/* Hover accent bar that slides in from left */}
               <span className="absolute left-0 top-0 h-full w-0.5 origin-top scale-y-0 bg-emerald-400 transition-transform duration-300 group-hover:scale-y-100" />
